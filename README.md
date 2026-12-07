@@ -92,7 +92,8 @@ O APK é compilado automaticamente pelo GitHub Actions a cada atualização do r
 
 - Requer **Android 8.0 (Oreo)** ou superior.
 - Para instalar, baixe o `br-notes.apk` e permita a instalação de aplicativos de fontes desconhecidas quando o Android solicitar.
-- Como o pacote mantém o identificador `com.xnotes`, o Br Notes não é instalado lado a lado com o xnotes original se ambos usarem assinaturas diferentes.
+- O build de depuração usa o identificador `com.xnotes.debug`, então pode ser instalado lado a lado com o xnotes original, sem apagar suas anotações.
+- As compilações usam uma chave de depuração fixa do repositório, então as atualizações do Br Notes podem ser instaladas por cima das anteriores.
 
 ## Créditos
 

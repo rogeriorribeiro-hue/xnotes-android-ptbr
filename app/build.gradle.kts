@@ -59,6 +59,14 @@ android {
     }
 
     signingConfigs {
+        // A fixed debug key committed to the repo, so every CI build of Br Notes has
+        // the same signature and a new APK installs over the previous one.
+        getByName("debug") {
+            storeFile = rootProject.file("keystore/br-notes-debug.jks")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = file(keystoreProperties.getProperty("storeFile"))

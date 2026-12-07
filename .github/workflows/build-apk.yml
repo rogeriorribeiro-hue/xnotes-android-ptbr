@@ -5,6 +5,12 @@ on:
   push:
     branches:
       - master
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - 'fastlane/**'
+      - 'fdroid/**'
+      - '*.md'
 
 permissions:
   contents: write

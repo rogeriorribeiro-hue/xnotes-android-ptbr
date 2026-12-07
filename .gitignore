@@ -23,6 +23,8 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+# Br Notes debug key: public on purpose, so CI debug builds stay mutually updatable.
+!keystore/br-notes-debug.jks
 
 # --- Misc ---
 .DS_Store
