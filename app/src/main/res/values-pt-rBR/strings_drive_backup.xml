@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_title">Backup no Google Drive</string>
+    <string name="drive_help">Uma vez por dia no Wi-Fi, as notas da sua pasta de notas e as configurações são copiadas para \"Br Notes Backup\" no seu Drive. Nada é apagado lá. A lixeira não é incluída.</string>
+    <string name="drive_connect">Conectar Google Drive</string>
+    <string name="drive_reconnect">Reconectar</string>
+    <string name="drive_turn_off">Desativar</string>
+    <string name="drive_back_up_now">Fazer backup agora</string>
+    <string name="drive_restore">Restaurar do Drive</string>
+    <string name="drive_restore_help">As notas vão para a sua pasta de notas se ela não tiver nenhuma; senão, para uma pasta nova dentro dela. Nenhum arquivo é sobrescrito. As configurações substituem as atuais.</string>
+    <string name="drive_restore_notes">Notas</string>
+    <string name="drive_restore_settings">Configurações</string>
+    <string name="drive_restore_folder">Restaurado %1$s</string>
+    <string name="drive_no_backups">Nenhum backup foi encontrado nesta conta do Drive.</string>
+    <string name="drive_no_settings">Este backup não tem configurações.</string>
+    <string name="drive_never">Ainda não realizado.</string>
+    <string name="drive_last">Último backup: %1$s</string>
+    <string name="drive_sending">Enviando… %1$d de %2$d</string>
+    <string name="drive_restoring">Restaurando… %1$d de %2$d</string>
+    <string name="drive_waiting">Aguardando conexão…</string>
+    <string name="drive_nothing_to_back_up">Ainda não há notas para salvar.</string>
+    <string name="drive_skipped">%1$d arquivo(s) não puderam ser lidos e serão tentados na próxima vez.</string>
+    <string name="drive_restored">%1$d arquivo(s) restaurado(s); %2$d que já existiam foram mantidos.</string>
+    <string name="drive_err_sign_in">O Google Drive precisa da sua permissão. Toque em \"Reconectar\".</string>
+    <string name="drive_err_no_folder">Escolha primeiro uma pasta de notas.</string>
+    <string name="drive_err_folder_access">O app não consegue mais ler a pasta de notas. Escolha-a novamente.</string>
+    <string name="drive_err_http">O Google Drive recusou o pedido (HTTP %1$d).</string>
+    <string name="drive_err_other">Não funcionou: %1$s</string>
+</resources>

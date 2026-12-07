@@ -729,6 +729,9 @@ fun PreferencesPane(
                 TextButton(onClick = { onBackup(true) }) { Text(stringResource(R.string.export_settings), fontSize = 13.sp) }
                 TextButton(onClick = { onBackup(false) }) { Text(stringResource(R.string.import_settings), fontSize = 13.sp) }
             }
+
+            HorizontalDivider(color = palette.border.toComposeColor())
+            com.xnotes.backup.DriveBackupSection(editor)
             Spacer(Modifier.size(8.dp))
         }
     }

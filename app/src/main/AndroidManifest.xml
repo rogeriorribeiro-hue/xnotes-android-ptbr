@@ -5,6 +5,9 @@
          it, so a device without it keeps the rest of the app. -->
     <uses-feature android:glEsVersion="0x00030000" android:required="false" />
 
+    <!-- Backing the notes up to the user's own Google Drive, once they connect it. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Recording a note's audio: the microphone, asked for the first time Record is chosen, and a
          foreground service so a recording carries on with the screen off or another app in front.
          Android 13 and later also ask whether that service may show its notification. -->

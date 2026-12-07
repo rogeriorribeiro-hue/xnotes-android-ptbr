@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - master
+      # Compila as branches de trabalho; a release continua saindo só da master.
+      - 'feat/**'
     paths-ignore:
       - 'README.md'
       - 'docs/**'

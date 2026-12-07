@@ -52,7 +52,22 @@
 - **Suas anotações, suas pastas:** as anotações são salvas como arquivos em uma pasta escolhida por você, em vez de ficarem presas ao banco de dados de um aplicativo. Assim, você mantém o controle total sobre seus arquivos.
 - **Compatibilidade com canetas stylus:** funciona com a S Pen e muitas outras canetas.
 - **Sempre editável:** nada é convertido em uma imagem estática. Cada traço pode ser movido, ter seu estilo alterado ou ser apagado posteriormente.
-- **Privacidade:** código aberto, sem necessidade de conta, sem anúncios, sem rastreamento e sem acesso à internet.
+- **Backup no Google Drive:** envie suas notas e configurações para o seu próprio Drive e restaure quando precisar ([como funciona](#backup-no-google-drive)).
+- **Privacidade:** código aberto, sem necessidade de conta, sem anúncios, sem rastreamento. A internet é usada apenas pelo backup no Google Drive, que fica desligado até você conectar sua conta.
+
+## Backup no Google Drive
+
+O Br Notes copia as suas notas e configurações para a pasta `Br Notes Backup` da sua própria conta do Google Drive.
+
+- Envio automático uma vez por dia no Wi-Fi, ou na hora pelo botão **Fazer backup agora**.
+- Só os arquivos novos ou alterados são enviados, mantendo as suas subpastas. Nada é apagado no Drive.
+- Cada instalação tem a própria pasta, então um aparelho novo não sobrescreve o backup do antigo.
+- A restauração nunca sobrescreve um arquivo que já existe.
+- O app só enxerga no Drive os arquivos que ele mesmo criou (permissão `drive.file`).
+
+Para usar: **Preferências → Backup no Google Drive → Conectar Google Drive**. Requer os serviços do Google Play.
+
+> Quem compilar o próprio APK precisa ativar a Google Drive API num projeto do Google Cloud e criar um cliente OAuth do tipo Android com o pacote e o SHA-1 da sua chave.
 
 ## Canetas stylus
 
