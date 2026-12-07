@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">xnotes</string>
+    <string name="app_name" translatable="false">Br Notes</string>
 
     <!-- Tools and toolbar items -->
     <string name="tool_pen">Caneta</string>
@@ -926,7 +926,7 @@
     <string name="mit_license">Licença MIT</string>
     <string name="version_n">Versão %1$s</string>
     <string name="version_copied">Versão copiada</string>
-    <string name="icon_bubblegum">Chiclete e violeta</string>
+    <string name="icon_notebook">Caderno e caneta</string>
     <string name="icon_cream_rose">Creme e rosa</string>
     <string name="icon_ink_tile">Bloco de tinta</string>
     <string name="icon_graphite">Grafite</string>

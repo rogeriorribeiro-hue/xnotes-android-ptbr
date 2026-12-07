@@ -1,106 +1,99 @@
 <p align="center">
-  <img src="docs/readme-banner.png" width="100%" alt="xnotes: a handwriting-first notebook for Android" />
+  <img src="docs/br-notes-icon.png" width="150" alt="Ícone do Br Notes: um caderno aberto com uma caneta sobre fundo azul-marinho" />
+</p>
+
+<h1 align="center">Br Notes</h1>
+
+<p align="center">
+  Versão aprimorada para português do Brasil do <a href="https://github.com/shardulvs/xnotes-android">xnotes</a>,<br />
+  um caderno de anotações e desenhos à mão livre para Android, feito para caneta stylus.
 </p>
 
 <p align="center">
-  <a href="https://github.com/shardulvs/xnotes-android/releases/latest"><img src="https://img.shields.io/github/v/release/shardulvs/xnotes-android?style=flat-square&label=release&color=blue" alt="Release" /></a>
-  <a href="https://f-droid.org/en/packages/com.xnotes"><img src="https://img.shields.io/f-droid/v/com.xnotes?style=flat-square" alt="F-Droid" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange?style=flat-square" alt="License" /></a>
-  <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
-  <a href="https://github.com/sponsors/shardulvs"><img src="https://img.shields.io/badge/sponsor-%E2%9D%A4-ec6cb9?style=flat-square&logo=githubsponsors&logoColor=white" alt="Sponsor" /></a>
+  <a href="https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr/releases/latest/download/br-notes.apk"><img src="https://img.shields.io/badge/Baixar%20o%20Br%20Notes-APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Baixar o APK do Br Notes" /></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0 ou superior" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-orange?style=flat-square" alt="Licença MIT" /></a>
 </p>
 
 <p align="center">
-  <a href="https://f-droid.org/en/packages/com.xnotes"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="70" alt="Get it on F-Droid" /></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/shardulvs/xnotes-android"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/fcd1807c8f8d2b8a5e27d4214ac4d472ed045598/assets/graphics/badge_obtainium.png" height="70" alt="Get it on Obtainium" /></a>
-  <a href="https://play.google.com/store/apps/details?id=com.xnotes"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="70" alt="Get it on Google Play" /></a>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/editor.png" width="90%" alt="The xnotes editor with a PDF open in dark mode, annotated by hand with a note, an arrow, a highlight and an underline, and page thumbnails down the left" />
+  <img src="docs/screenshots/br-notes-explorer.jpg" width="72%" alt="Explorador de arquivos do Br Notes com a interface em português do Brasil, mostrando as pastas Doutrinas e Vade Mecum" />
   <br />
-  <em>Annotating a PDF in dark mode, with the pages inverted</em>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/explorer.png" width="90%" alt="The xnotes file explorer in gallery view, showing a grid of imported book covers with page counts" />
-  <br />
-  <em>Browsing imported PDFs in the gallery view</em>
+  <em>O explorador de arquivos do Br Notes, com a interface em português</em>
 </p>
 
 ---
 
-## Features
+## Funcionalidades
 
-- **Ink that feels like a pen**: pressure-sensitive and low latency, with pens and highlighters.
-- **Neon glow**: make any pen glow.
-- **Disappearing ink**: ink that fades away on its own, great for teaching and presenting.
-- **Tape**: cover answers with tape and tap to peel it back, for testing yourself.
-- **Shape snapping**: draw a rough shape, hold, and it snaps clean.
-- **Sharp at any zoom**: ink and PDFs stay crisp however far you zoom in.
-- **Notebooks and an infinite canvas**: pages when you want structure, endless space when you don't.
-- **Book layouts**: single, double or cover pages, scrolling or page flips.
-- **PDF import**: bring in any PDF and write all over it.
-- **Room for side notes**: widen a PDF's margins on any edge and take notes on the side.
-- **Insert space**: drag anywhere on a page to open up room there, even in the middle of a PDF.
-- **PDF text markups**: highlight, underline and strike out text, add comments, search it.
-- **PDF colour filters**: invert, sepia, contrast, brightness, multiply and screen.
-- **Images stay untouched**: filter a PDF and its photos and images keep their true colours.
-- **Dark and OLED modes**: easy on the eyes at night, true black on OLED screens.
-- **Real PDF export**: sharp vector output with selectable text, links and bookmarks.
-- **Markdown**: write in markdown and it formats as you type.
-- **Typed notes**: tables, LaTeX equations and code highlighting, right on the page.
-- **Audio recording**: record a lecture as you write, and your ink replays in sync with it.
-- **20+ page templates**: Cornell, planners, music staves, isometric and more.
-- **Endless themes**: any accent colour, eight styles for each, dual tone and Material You.
-- **Make it yours**: rearrange the toolbar, float it or dock it on any edge, and pick its size.
-- **Split view**: two notes side by side.
-- **A real file explorer**: grid, gallery, list, column and timeline views, with plenty to customise.
-- **Your notes, your folders**: notes are saved as files in a folder you choose, not locked away in an app's database, so you stay in full control of them.
-- **Works with stylus pens**: S Pen and many others.
-- **Always editable**: nothing gets flattened, so every stroke can be moved, restyled or erased later.
-- **Private**: open source, no account, no ads, no tracking, no internet access.
+- **Tinta com sensação de caneta real:** sensível à pressão e com baixa latência, com canetas e marca-textos.
+- **Brilho neon:** faça qualquer caneta produzir um efeito luminoso.
+- **Tinta que desaparece:** a tinta some gradualmente sozinha, ideal para ensinar e fazer apresentações.
+- **Fita adesiva:** cubra respostas com fita e toque nela para removê-la, permitindo testar seus conhecimentos.
+- **Ajuste automático de formas:** desenhe uma forma à mão livre, mantenha pressionado e ela será convertida em uma forma geométrica perfeita.
+- **Nitidez em qualquer nível de zoom:** os traços e PDFs permanecem nítidos independentemente do quanto você amplie a imagem.
+- **Cadernos e tela infinita:** utilize páginas quando quiser organização ou um espaço ilimitado quando preferir liberdade.
+- **Layouts de livros:** páginas simples, duplas ou de capa, com rolagem contínua ou virada de páginas.
+- **Importação de PDF:** importe qualquer PDF e escreva livremente sobre ele.
+- **Espaço para anotações laterais:** amplie as margens de um PDF em qualquer extremidade e faça anotações ao lado.
+- **Inserção de espaço:** arraste em qualquer ponto da página para criar espaço adicional, inclusive no meio de um PDF.
+- **Marcações de texto em PDF:** destaque, sublinhe e risque textos, adicione comentários e faça pesquisas.
+- **Filtros de cores para PDF:** inversão de cores, sépia, contraste, brilho, multiplicação e sobreposição.
+- **Imagens preservadas:** ao aplicar filtros em um PDF, suas fotografias e imagens mantêm as cores originais.
+- **Modos escuro e OLED:** maior conforto visual à noite, com preto verdadeiro em telas OLED.
+- **Exportação real de PDF:** saída vetorial nítida, com textos selecionáveis, links e marcadores.
+- **Markdown:** escreva em Markdown e veja o texto formatado automaticamente enquanto digita.
+- **Anotações digitadas:** tabelas, equações em LaTeX e realce de sintaxe de código diretamente na página.
+- **Gravação de áudio:** grave uma aula enquanto escreve e reproduza seus traços sincronizados com a gravação.
+- **Mais de 20 modelos de página:** Cornell, planejadores, pautas musicais, modelos isométricos e muito mais.
+- **Temas ilimitados:** escolha qualquer cor de destaque, oito estilos para cada cor, combinações de duas tonalidades e Material You.
+- **Personalização completa:** reorganize a barra de ferramentas, deixe-a flutuante ou fixe-a em qualquer borda da tela e escolha seu tamanho.
+- **Visualização dividida:** abra duas anotações lado a lado.
+- **Explorador de arquivos completo:** visualizações em grade, galeria, lista, colunas e linha do tempo, com diversas opções de personalização.
+- **Suas anotações, suas pastas:** as anotações são salvas como arquivos em uma pasta escolhida por você, em vez de ficarem presas ao banco de dados de um aplicativo. Assim, você mantém o controle total sobre seus arquivos.
+- **Compatibilidade com canetas stylus:** funciona com a S Pen e muitas outras canetas.
+- **Sempre editável:** nada é convertido em uma imagem estática. Cada traço pode ser movido, ter seu estilo alterado ou ser apagado posteriormente.
+- **Privacidade:** código aberto, sem necessidade de conta, sem anúncios, sem rastreamento e sem acesso à internet.
 
-## Stylus pens
+## Canetas stylus
 
-These are the pens that users reported problems with, and support for them has been added. This is not an exhaustive list: xnotes works with many other pens as well.
+Estas são as canetas cujos usuários relataram problemas e para as quais foi adicionada compatibilidade. A lista não é completa: o Br Notes também funciona com muitas outras canetas.
 
-How a pen's button behaves depends on what the pen reports to Android:
+O comportamento do botão de uma caneta depende das informações que ela envia ao Android:
 
-- **Hold:** hold the button to switch to a tool (eraser, pan) while you write, or while hovering if "Activate during hover" is on.
-- **Click:** a click runs an action (toggle eraser, undo).
+- **Pressionar e segurar:** mantenha o botão pressionado para alternar temporariamente para uma ferramenta (borracha ou movimentação da tela) enquanto escreve ou enquanto a caneta está próxima da tela, caso a opção "Ativar durante a aproximação" esteja habilitada.
+- **Clique:** um clique executa uma ação (alternar para a borracha ou desfazer).
 
-| Pen | Button | What you can set |
+| Caneta | Botão | O que pode ser configurado |
 |---|---|---|
-| Samsung S Pen | Hold | A tool while held |
-| OnePlus Stylo | Hold and click | A tool while held, an action on a click |
-| Xiaomi Focus Pen Pro | Pinch, as hold and click | A tool while pinched, an action on a quick pinch. Double-tap and slides need Xiaomi's own software ([#378](https://github.com/shardulvs/xnotes-android/issues/378)). |
-| Redmi Smart Pen | Two buttons, click | An action for each button |
-| Positivo Vision Pen | Two buttons, hold | A tool for each button |
-| Honor Magic-Pencil 4s | Click | An action on a click |
-| Huawei M-Pencil 3 | Double-tap on the barrel | An action on a double-tap |
-| Lenovo Tab Pen Plus | Click | An action on a click |
+| Samsung S Pen | Pressionar e segurar | Uma ferramenta enquanto o botão estiver pressionado |
+| OnePlus Stylo | Pressionar e segurar e clicar | Uma ferramenta enquanto pressionado e uma ação ao clicar |
+| Xiaomi Focus Pen Pro | Pinçar, como pressionar e segurar ou clicar | Uma ferramenta enquanto estiver pinçando e uma ação ao pinçar rapidamente. Toque duplo e movimentos deslizantes exigem o software próprio da Xiaomi ([#378](https://github.com/shardulvs/xnotes-android/issues/378)). |
+| Redmi Smart Pen | Dois botões, clique | Uma ação para cada botão |
+| Positivo Vision Pen | Dois botões, pressionar e segurar | Uma ferramenta para cada botão |
+| Honor Magic-Pencil 4s | Clique | Uma ação ao clicar |
+| Huawei M-Pencil 3 | Toque duplo no corpo da caneta | Uma ação ao tocar duas vezes |
+| Lenovo Tab Pen Plus | Clique | Uma ação ao clicar |
 
-You set all of these in Preferences, under Input.
+Todas essas configurações podem ser ajustadas em **Preferências**, na seção **Entrada**.
 
-**If your pen is not listed above** and its button doesn't work, install [stylus diagnostics](https://github.com/shardulvs/stylus-diagnostics/releases), record yourself pressing the button, and attach the report to a [new issue](https://github.com/shardulvs/xnotes-android/issues/new). If Android passes the button to apps at all, support can usually be added.
+Se sua caneta não estiver listada acima e o botão não funcionar, instale o [Stylus Diagnostics](https://github.com/shardulvs/stylus-diagnostics/releases), faça uma gravação pressionando o botão e anexe o relatório a uma nova solicitação de suporte.
 
-## Install
+Se o Android transmitir o comando do botão para os aplicativos, geralmente será possível adicionar suporte.
 
-| Channel | |
-|---|---|
-| [GitHub Releases](https://github.com/shardulvs/xnotes-android/releases/latest) | Signed APK |
-| [F-Droid](https://f-droid.org/en/packages/com.xnotes) | Built reproducibly from source |
-| [Google Play](https://play.google.com/store/apps/details?id=com.xnotes) | Automatic updates |
+## Download
 
-GitHub and F-Droid ship the same signed APK, so you can switch between them without reinstalling.
+<p align="center">
+  <a href="https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr/releases/latest/download/br-notes.apk">
+    <img src="https://img.shields.io/badge/%F0%9F%93%A5%20Baixar%20o%20Br%20Notes-APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Baixar o APK do Br Notes" />
+  </a>
+</p>
 
-## Build from source
+O APK é compilado automaticamente pelo GitHub Actions a cada atualização do repositório e fica disponível na página de [releases](https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr/releases). É um build de depuração (debug), assinado com a chave padrão de desenvolvimento, destinado à instalação manual.
 
-Needs JDK 17, NDK 27.0.12077973 and CMake 3.22.1.
+- Requer **Android 8.0 (Oreo)** ou superior.
+- Para instalar, baixe o `br-notes.apk` e permita a instalação de aplicativos de fontes desconhecidas quando o Android solicitar.
+- Como o pacote mantém o identificador `com.xnotes`, o Br Notes não é instalado lado a lado com o xnotes original se ambos usarem assinaturas diferentes.
 
-```bash
-git clone https://github.com/shardulvs/xnotes-android.git
-cd xnotes-android
-JAVA_HOME=/path/to/jdk-17 ./gradlew assembleDebug
-```
+## Créditos
+
+O Br Notes é um fork do [xnotes](https://github.com/shardulvs/xnotes-android), criado por Shardul Vikram Singh, e mantém o código aberto sob a [licença MIT](LICENSE). Esta versão reúne a tradução para português do Brasil, o novo ícone e ajustes de identidade visual.

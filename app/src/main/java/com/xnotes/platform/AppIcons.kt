@@ -10,7 +10,7 @@ import java.util.concurrent.Executors
 
 /** A launcher icon xnotes ships, in the order the picker shows them: its activity alias and its adaptive icon. */
 enum class AppIcon(val alias: String, @param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
-    BUBBLEGUM("com.xnotes.MainActivity", R.mipmap.ic_launcher, R.string.icon_bubblegum),
+    NOTEBOOK("com.xnotes.MainActivity", R.mipmap.ic_launcher, R.string.icon_notebook),
     CREAM_ROSE("com.xnotes.IconCreamRose", R.mipmap.ic_launcher_cream_rose, R.string.icon_cream_rose),
     INK_TILE("com.xnotes.IconInkTile", R.mipmap.ic_launcher_ink_tile, R.string.icon_ink_tile),
     GRAPHITE("com.xnotes.IconGraphite", R.mipmap.ic_launcher_graphite, R.string.icon_graphite),
@@ -27,15 +27,15 @@ object AppIcons {
 
     // Aliases of icons no longer offered, kept so a launcher entry using one stays; each draws as the icon it maps to.
     private val retired = mapOf(
-        "com.xnotes.IconLime" to AppIcon.BUBBLEGUM,
-        "com.xnotes.IconAqua" to AppIcon.BUBBLEGUM,
+        "com.xnotes.IconLime" to AppIcon.NOTEBOOK,
+        "com.xnotes.IconAqua" to AppIcon.NOTEBOOK,
         "com.xnotes.IconCreamTile" to AppIcon.INK_TILE,
     )
 
     fun current(context: Context): AppIcon =
         AppIcon.entries.firstOrNull { isOn(context, it.alias) }
             ?: retired.entries.firstOrNull { isOn(context, it.key) }?.value
-            ?: AppIcon.BUBBLEGUM
+            ?: AppIcon.NOTEBOOK
 
     /** Whether [icon] is the one on the launcher. */
     fun shows(context: Context, icon: AppIcon): Boolean = isOn(context, icon.alias)
@@ -53,7 +53,7 @@ object AppIcons {
     private fun isOn(context: Context, alias: String): Boolean =
         when (runCatching { context.packageManager.getComponentEnabledSetting(ComponentName(context, alias)) }.getOrNull()) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> alias == AppIcon.BUBBLEGUM.alias // the manifest enables it alone
+            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> alias == AppIcon.NOTEBOOK.alias // the manifest enables it alone
             else -> false
         }
 

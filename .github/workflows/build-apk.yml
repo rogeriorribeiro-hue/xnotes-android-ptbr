@@ -1,10 +1,13 @@
-name: Build xnotes APK
+name: Build Br Notes APK
 
 on:
   workflow_dispatch:
   push:
     branches:
       - master
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -28,5 +31,17 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: xnotes-ptbr-apk
+          name: br-notes-apk
           path: app/build/outputs/apk/**/*.apk
+
+      - name: Publish latest APK as a release
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk br-notes.apk
+          gh release delete br-notes-latest --yes --cleanup-tag || true
+          gh release create br-notes-latest br-notes.apk \
+            --title "Br Notes — APK mais recente" \
+            --notes "APK de depuração gerado automaticamente a partir do código mais recente do Br Notes. Requer Android 8.0 ou superior." \
+            --latest
