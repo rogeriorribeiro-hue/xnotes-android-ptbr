@@ -93,9 +93,9 @@
     <string name="caption_pressure">Pressão</string>
     <string name="caption_sensitivity">Sensibilidade</string>
     <string name="caption_multiplier">Multiplicador</string>
-    <string name="caption_thinning">Afinamento</string>
-    <string name="caption_smoothing">Suavização</string>
-    <string name="caption_top_speed">Velocidade máxima</string>
+    <string name="caption_thinning">Afinar ao correr</string>
+    <string name="caption_smoothing">Transição suave</string>
+    <string name="caption_top_speed">Limite de rapidez</string>
     <string name="caption_tip_width">Porcentagem da largura da ponta</string>
     <string name="caption_width">Largura</string>
     <string name="caption_scale">Escala</string>
