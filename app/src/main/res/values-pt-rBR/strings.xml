@@ -349,7 +349,7 @@
     <string name="tab_not_in_folder">Esse arquivo não está na sua pasta</string>
     <string name="tab_open_mark">Abrir em uma aba</string>
     <string name="tab_cap_closed">“%1$s” foi fechada para manter %2$d abas abertas</string>
-    <string name="tab_unload_body">Para liberar memória, o xnotes descarrega as abas usadas há mais tempo. “%1$s” é a próxima, e as alterações nela não estão salvas no arquivo.</string>
+    <string name="tab_unload_body">Para liberar memória, o Br Notes descarrega as abas usadas há mais tempo. “%1$s” é a próxima, e as alterações nela não estão salvas no arquivo.</string>
     <string name="paste_image">Colar imagem</string>
     <string name="insert_image_ellipsis">Inserir imagem…</string>
     <string name="stickers">Figurinhas</string>
@@ -399,15 +399,15 @@
     <string name="recording_channel">Gravações</string>
     <string name="pdf_export_channel">Salvando PDFs</string>
     <string name="pdf_changed_title">Este PDF foi alterado em outro aplicativo</string>
-    <string name="pdf_changed_body">Outro aplicativo alterou este PDF desde a última vez que você o editou no xnotes. Escolha qual versão manter.</string>
+    <string name="pdf_changed_body">Outro aplicativo alterou este PDF desde a última vez que você o editou no Br Notes. Escolha qual versão manter.</string>
     <string name="pdf_changed_keep_theirs">Manter alterações do outro aplicativo</string>
     <string name="pdf_changed_keep_theirs_detail">Sua tinta, formas e textos continuam nas páginas, mas você não poderá mais editá-los nem apagá-los.</string>
-    <string name="pdf_changed_keep_ours">Continuar editando no xnotes</string>
-    <string name="pdf_changed_keep_ours_detail">As alterações do outro aplicativo serão removidas na próxima vez que o xnotes salvar este PDF.</string>
+    <string name="pdf_changed_keep_ours">Continuar editando no Br Notes</string>
+    <string name="pdf_changed_keep_ours_detail">As alterações do outro aplicativo serão removidas na próxima vez que o Br Notes salvar este PDF.</string>
     <string name="pdf_changed_some_title">Alguns destes PDFs foram alterados em outro aplicativo</string>
-    <string name="pdf_changed_note_body">Outro aplicativo alterou este PDF desde a última vez que você o editou no xnotes. Escolha a partir de qual versão a nota será criada.</string>
-    <string name="pdf_changed_notes_body">Outro aplicativo alterou estes arquivos desde a última vez que você os editou no xnotes. Escolha a partir de qual versão as notas serão criadas.</string>
-    <string name="pdf_changed_note_ours">Manter a versão do xnotes</string>
+    <string name="pdf_changed_note_body">Outro aplicativo alterou este PDF desde a última vez que você o editou no Br Notes. Escolha a partir de qual versão a nota será criada.</string>
+    <string name="pdf_changed_notes_body">Outro aplicativo alterou estes arquivos desde a última vez que você os editou no Br Notes. Escolha a partir de qual versão as notas serão criadas.</string>
+    <string name="pdf_changed_note_ours">Manter a versão do Br Notes</string>
     <string name="pdf_changed_note_ours_detail">Tudo continua editável, e as alterações do outro aplicativo ficam de fora da nota.</string>
     <string name="pdf_export_saving">Salvando PDF</string>
     <string name="recording_chip">Gravação, %1$s</string>
@@ -641,7 +641,7 @@
     <string name="save">Salvar</string>
     <string name="create">Criar</string>
     <string name="err_save_that_note">Não foi possível salvar essa nota.</string>
-    <string name="err_pdf_password">Esse PDF é protegido por senha e o xnotes não pode abri-lo.</string>
+    <string name="err_pdf_password">Esse PDF é protegido por senha e o Br Notes não pode abri-lo.</string>
     <string name="err_create_folder">Não foi possível criar essa pasta.</string>
     <string name="err_create_canvas">Não foi possível criar a tela de desenho.</string>
     <string name="err_create_note">Não foi possível criar a nota.</string>
@@ -787,7 +787,7 @@
     <string name="settings_exported">Configurações exportadas.</string>
     <string name="settings_imported">Configurações importadas.</string>
     <string name="err_export_settings">Não foi possível exportar as configurações.</string>
-    <string name="err_import_settings">Esse arquivo não contém configurações do xnotes.</string>
+    <string name="err_import_settings">Esse arquivo não contém configurações do Br Notes.</string>
     <string name="replace">Substituir</string>
     <string name="crop">Cortar</string>
     <string name="group">Agrupar</string>
@@ -824,7 +824,7 @@
     <string name="err_clipboard_no_image">A área de transferência não tem nenhuma imagem para colar.</string>
     <string name="err_read_sticker">Não foi possível ler a figurinha.</string>
     <string name="err_open_that_note">Não foi possível abrir essa nota.</string>
-    <string name="err_not_xnotes">Não é um documento do xnotes.</string>
+    <string name="err_not_xnotes">Não é um documento do Br Notes.</string>
     <string name="err_open_note">Não foi possível abrir a nota.</string>
     <string name="note_forked">Esta nota foi alterada em outro lugar. Suas alterações agora estão em “%1$s”.</string>
     <string name="canvas_forked">Esta tela de desenho foi alterada em outro lugar. Suas alterações agora estão em “%1$s”.</string>
@@ -917,11 +917,11 @@
     <!-- About -->
     <string name="app_tagline">Um aplicativo de anotações manuscritas e desenhos para Android</string>
     <string name="copy_version">Copiar versão</string>
-    <string name="help_make_better">Ajude a melhorar o xnotes</string>
+    <string name="help_make_better">Ajude a melhorar o Br Notes</string>
     <string name="report_bug">Relatar um bug</string>
     <string name="request_feature">Solicitar um recurso</string>
     <string name="sponsor">Apoiar</string>
-    <string name="enjoying_xnotes">"Curtindo o xnotes? "</string>
+    <string name="enjoying_xnotes">"Curtindo o Br Notes? "</string>
     <string name="star_on_github">Avalie com estrela no GitHub</string>
     <string name="mit_license">Licença MIT</string>
     <string name="version_n">Versão %1$s</string>
