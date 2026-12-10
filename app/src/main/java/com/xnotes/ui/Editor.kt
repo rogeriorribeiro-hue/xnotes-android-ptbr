@@ -5379,12 +5379,25 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
                                 val sy = if (srcPage.height > 0f && targetPage.height > 0.0) targetPage.height / srcPage.height.toDouble() else 1.0
                                 for (stroke in srcPage.strokes) {
                                     if (stroke.points.isEmpty()) continue
+                                    val rawRgba = Rgba.fromArgb(stroke.argbColor)
+                                    val strokeAlpha = (stroke.argbColor ushr 24) and 0xFF
                                     val tool = if (stroke.isHighlighter) Tool.HIGHLIGHTER else Tool.PEN
                                     val base = ToolDefaults.configFor(tool)
-                                    val cfg = base.copy(
-                                        baseWidth = (stroke.width.toDouble() * ((sx + sy) * 0.5)).takeIf { it > 0.0 } ?: base.baseWidth,
-                                        rgba = Rgba.fromArgb(stroke.argbColor),
-                                    )
+                                    val scaledWidth = (stroke.width.toDouble() * ((sx + sy) * 0.5)).takeIf { it > 0.0 } ?: base.baseWidth
+                                    val cfg = if (stroke.isHighlighter) {
+                                        base.copy(
+                                            baseWidth = scaledWidth,
+                                            rgba = rawRgba.withAlpha(255),
+                                            highlighterAlpha = if (strokeAlpha in 1..254) strokeAlpha / 255.0 else base.highlighterAlpha,
+                                            pressureEnabled = false,
+                                            taperEnabled = false,
+                                        )
+                                    } else {
+                                        base.copy(
+                                            baseWidth = scaledWidth,
+                                            rgba = rawRgba,
+                                        )
+                                    }
                                     val n = stroke.points.size
                                     val xs = DoubleArray(n) { idx -> stroke.points[idx].x.toDouble() * sx }
                                     val ys = DoubleArray(n) { idx -> stroke.points[idx].y.toDouble() * sy }
