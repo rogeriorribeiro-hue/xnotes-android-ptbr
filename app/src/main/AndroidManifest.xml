@@ -71,6 +71,30 @@
                 <data android:mimeType="text/markdown" />
                 <data android:mimeType="text/x-markdown" />
             </intent-filter>
+            <!-- "Open with" or "Share" a Samsung Notes .sdocx file: import its handwriting into a new
+                 note. Samsung never registered a MIME type for .sdocx, so file managers and the
+                 Samsung Notes share sheet hand it over as application/octet-stream or application/zip
+                 — both far too generic to filter on without also catching ordinary PDFs and zip
+                 archives. A pathPattern matched against the file's own name is the standard Android
+                 way to route by extension instead of MIME; EditorActivity.isImportableUri re-checks
+                 the real display name once the file arrives, since a pattern alone is a coarse, best-
+                 effort match (it can miss a name an app renders unusually, e.g. via a content:// URI
+                 that hides the extension). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" android:pathPattern=".*\\.sdocx" />
+                <data android:scheme="content" android:mimeType="application/zip" android:pathPattern=".*\\.sdocx" />
+                <data android:scheme="file" android:mimeType="*/*" android:pathPattern=".*\\.sdocx" />
+            </intent-filter>
+            <!-- SEND has no pathPattern support in the framework matcher (unlike VIEW's data block),
+                 so a Share-sheet entry for octet-stream/zip can't be narrowed to ".sdocx" at the
+                 manifest level the way VIEW's filter above is. Rather than show xnotes in the Share
+                 sheet for every zip or generic binary on the device, this first version only takes
+                 .sdocx through "Open with" (VIEW, above); EditorActivity.isImportableUri silently
+                 ignores a SEND of anything that isn't markdown or PDF, so nothing breaks by omission
+                 — Share support for .sdocx specifically can follow once this is confirmed working. -->
         </activity>
 
         <!-- The launcher entry: an alias, so the icon can switch; the old name keeps shortcuts working. -->

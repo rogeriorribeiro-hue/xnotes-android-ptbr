@@ -201,7 +201,7 @@ class TrashItem(val wrapperDocId: String, val entry: BrowseEntry, val path: List
 class RecentEntry(val entry: BrowseEntry, val opened: Long, val where: String?)
 
 /** A picked PDF awaiting a name before it's imported into the explorer's current folder. */
-data class PendingImport(val defaultName: String, val uri: String, val markdown: Boolean = false)
+data class PendingImport(val defaultName: String, val uri: String, val markdown: Boolean = false, val sdocx: Boolean = false)
 
 /** How far a multi-file PDF import has got; drives the count in the import dialog. */
 data class ImportProgress(val done: Int, val total: Int)
@@ -5334,6 +5334,23 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         return createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) { importCancelled.get() } }
     }
 
+    /**
+     * Creates a `.xnote` under [parentDocId] from a Samsung Notes `.sdocx` file at [uri]: reads its
+     * handwriting with [com.xnotes.format.sdocx.SdocxReader], converts it to a native [Document] with
+     * [com.xnotes.format.sdocx.SdocxImporter], and writes it out exactly as [createMarkdownNoteFile]
+     * does. Returns the new note's URI, or null if the file can't be read or isn't a Samsung Notes
+     * package. The original `.sdocx` is never touched. IO — call off the main thread.
+     */
+    fun createSdocxNoteFile(treeUri: String, parentDocId: String, rawName: String, uri: String): String? {
+        val bytes = runCatching {
+            appContext.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { it.readBytes() }
+        }.getOrNull() ?: return null
+        val sdocx = runCatching { com.xnotes.format.sdocx.SdocxReader.read(bytes) }.getOrNull() ?: return null
+        val doc = com.xnotes.format.sdocx.SdocxImporter.toDocument(sdocx)
+        val name = uniqueDocumentName(treeUri, parentDocId, rawName, com.xnotes.core.util.DocumentKind.NOTE)
+        return createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) { importCancelled.get() } }
+    }
+
     /** The text of the markdown file at [uri], or null when it cannot be read or is too big to be one. IO. */
     private fun readMarkdown(uri: String): String? = runCatching {
         appContext.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { input ->
@@ -5381,8 +5398,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** A picked PDF (referenced by content [uri]) now awaits a name before being saved into the
      *  folder. The file is deliberately **not** copied yet — that happens at [commitImport], under the
      *  import loader — so the name dialog can appear instantly instead of after a big copy. */
-    fun requestImport(defaultName: String, uri: String, markdown: Boolean = false) {
-        pendingImport = PendingImport(defaultName, uri, markdown)
+    fun requestImport(defaultName: String, uri: String, markdown: Boolean = false, sdocx: Boolean = false) {
+        pendingImport = PendingImport(defaultName, uri, markdown, sdocx)
     }
 
     /** Discards a pending import (the user cancelled the name prompt). Nothing was copied yet. */
@@ -5398,6 +5415,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val uri = if (pending.markdown) {
             lastImportError = null
             readMarkdown(pending.uri)?.let { createMarkdownNoteFile(treeUri, parentDocId, rawName, it) }
+        } else if (pending.sdocx) {
+            lastImportError = null
+            createSdocxNoteFile(treeUri, parentDocId, rawName, pending.uri)
         } else if (asPdf && isUnderTree(pending.uri, treeUri)) {
             lastImportError = null
             pending.uri // already a PDF in the folder: there is nothing to copy
