@@ -16,9 +16,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/br-notes-explorer.jpg" width="72%" alt="Explorador de arquivos do Br Notes com a interface em português do Brasil, mostrando as pastas Doutrinas e Vade Mecum" />
+  <a href="docs/screenshots/br-notes-editor.jpg"><img src="docs/screenshots/br-notes-editor.jpg" width="31%" alt="Editor do Br Notes com uma lei anotada à mão, com grifos e marca-texto" /></a>
+  <a href="docs/screenshots/br-notes-explorer.jpg"><img src="docs/screenshots/br-notes-explorer.jpg" width="31%" alt="Explorador de arquivos do Br Notes com a interface em português do Brasil, mostrando as pastas Doutrinas e Vade Mecum" /></a>
+  <a href="docs/screenshots/br-notes-preferences.jpg"><img src="docs/screenshots/br-notes-preferences.jpg" width="31%" alt="Preferências do Br Notes com personalização da barra de ferramentas e backup no Google Drive" /></a>
   <br />
-  <em>O explorador de arquivos do Br Notes, com a interface em português</em>
+  <em>O editor com marcações, o explorador de arquivos e as preferências, tudo em português do Brasil</em>
 </p>
 
 ---
