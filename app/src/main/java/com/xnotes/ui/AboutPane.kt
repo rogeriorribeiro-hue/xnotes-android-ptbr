@@ -60,9 +60,7 @@ import kotlinx.coroutines.launch
 private const val REPO_URL = "https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr"
 private const val SPONSOR_URL = "https://github.com/sponsors/rogeriorribeiro-hue"
 private const val ISSUES_URL = "https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr/issues/new"
-private const val FDROID_URL = "https://f-droid.org/en/packages/com.xnotes"
 private const val LICENSE_URL = "https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr/blob/master/LICENSE"
-private const val ORIGINAL_URL = "https://github.com/shardulvs/xnotes-android"
 private const val AUTHOR_URL = "https://github.com/rogeriorribeiro-hue"
 private const val MIN_FILL_MS = 120L
 
@@ -133,10 +131,6 @@ fun AboutPane() {
                 modifier = Modifier.clickable { open(AUTHOR_URL) },
             )
             Text(
-                "App original: xnotes, por Shardulvs",
-                color = palette.textDim.toComposeColor(), fontSize = 11.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.clickable { open(ORIGINAL_URL) },
-            )
 
             Spacer(Modifier.height(28.dp))
             Text(stringResource(R.string.help_make_better), color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -165,8 +159,6 @@ fun AboutPane() {
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.mit_license), color = palette.textDim.toComposeColor(), fontSize = 11.sp, modifier = Modifier.clickable { open(LICENSE_URL) })
-                Text("   ·   ", color = palette.textDim.toComposeColor(), fontSize = 11.sp)
-                Text("F-Droid", color = palette.textDim.toComposeColor(), fontSize = 11.sp, modifier = Modifier.clickable { open(FDROID_URL) })
             }
         }
     }
