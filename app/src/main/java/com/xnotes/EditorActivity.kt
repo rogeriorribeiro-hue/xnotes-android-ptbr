@@ -474,7 +474,11 @@ private fun EditorScreen(
         fun stemOf(u: android.net.Uri) = com.xnotes.core.util.Paths.stem(displayNameOf(resolver, u) ?: "Document")
         when {
             uris.isEmpty() -> Unit
-            uris.size == 1 -> editor.requestImport(stemOf(uris[0]), uris[0].toString())
+            uris.size == 1 -> {
+                // The picker also offers Samsung Notes files (no MIME of their own), so route by extension.
+                val isSdocx = displayNameOf(resolver, uris[0])?.substringAfterLast('.', "")?.lowercase() in SDOCX_EXTENSIONS
+                editor.requestImport(stemOf(uris[0]), uris[0].toString(), sdocx = isSdocx)
+            }
             else -> editor.requestImports(uris.map { com.xnotes.ui.PendingImport(stemOf(it), it.toString()) })
         }
         if (uris.isNotEmpty()) {
@@ -1130,7 +1134,7 @@ private fun EditorScreen(
                 onImportCodeTheme = importCodeTheme,
                 onImportFont = importFont,
                 onBackup = backup,
-                onImportPdf = { importPdfLauncher.launch(arrayOf("application/pdf")) },
+                onImportPdf = { importPdfLauncher.launch(arrayOf("application/pdf", "application/octet-stream", "application/zip", "application/x-zip-compressed", "*/*")) },
                 onOpenFile = { uri -> openTreeFile(uri) },
                 onPickRoot = { pickRootLauncher.launch(null) },
                 // A PDF is shared as the file it is; only a note or a canvas has a second form to offer.
