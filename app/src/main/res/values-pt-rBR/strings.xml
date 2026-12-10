@@ -796,6 +796,7 @@
     <string name="drag_to_reorder">Arraste para reordenar</string>
     <string name="err_paste_pages">Não foi possível colar as páginas.</string>
     <string name="importing_markdown">Importando Markdown…</string>
+    <string name="importing_sdocx">Importando Samsung Notes…</string>
     <string name="import_progress">%1$d de %2$d importados</string>
     <plurals name="import_pdfs_title">
         <item quantity="one">Importar %d PDF</item>

@@ -285,15 +285,30 @@ class EditorActivity : ComponentActivity() {
         importUri(intent)?.let { pendingImport = it }
     }
 
-    // The PDF or markdown uri carried by an inbound VIEW ("Open with") or SEND ("Share") intent, else null.
+    // The PDF, markdown or Samsung Notes uri carried by an inbound VIEW ("Open with") or SEND
+    // ("Share") intent, else null. A .sdocx file has no registered MIME type of its own — file
+    // managers and Samsung's own Share sheet hand it over as application/octet-stream or
+    // application/zip, same as any other unregistered ZIP-based format — so the MIME allowlist
+    // alone would silently drop every one of them; isImportableUri also checks the file's own
+    // name for a .sdocx extension, exactly as the markdown branch below already does.
     private fun importUri(intent: Intent?): Uri? = when (intent?.action) {
         // Only the import filters take VIEW, but a task started by another build's filters keeps its intent.
-        Intent.ACTION_VIEW -> intent.data?.takeIf { (intent.type ?: runCatching { contentResolver.getType(it) }.getOrNull()) in IMPORT_TYPES }
-        Intent.ACTION_SEND ->
-            if (intent.type in IMPORT_TYPES)
-                IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-            else null
+        Intent.ACTION_VIEW -> intent.data?.takeIf { isImportableUri(it, intent.type) }
+        Intent.ACTION_SEND -> {
+            val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            uri?.takeIf { isImportableUri(it, intent.type) }
+        }
         else -> null
+    }
+
+    /** Whether [uri] is something the import flow knows how to turn into a note: its MIME type is
+     *  one of [IMPORT_TYPES], or (MIME alone being unreliable for a ZIP-based format with no
+     *  registered type, like .sdocx) its own file name ends in a recognized import extension. */
+    private fun isImportableUri(uri: Uri, intentType: String?): Boolean {
+        val type = intentType ?: runCatching { contentResolver.getType(uri) }.getOrNull()
+        if (type in IMPORT_TYPES) return true
+        val name = displayNameOf(contentResolver, uri)?.lowercase() ?: return false
+        return SDOCX_EXTENSIONS.any { name.endsWith(".$it") } || MARKDOWN_EXTENSIONS.any { name.endsWith(".$it") }
     }
 
     // uiMode is in configChanges, so a system dark/light flip lands here instead of recreating us.
@@ -459,7 +474,11 @@ private fun EditorScreen(
         fun stemOf(u: android.net.Uri) = com.xnotes.core.util.Paths.stem(displayNameOf(resolver, u) ?: "Document")
         when {
             uris.isEmpty() -> Unit
-            uris.size == 1 -> editor.requestImport(stemOf(uris[0]), uris[0].toString())
+            uris.size == 1 -> {
+                // The picker also offers Samsung Notes files (no MIME of their own), so route by extension.
+                val isSdocx = displayNameOf(resolver, uris[0])?.substringAfterLast('.', "")?.lowercase() in SDOCX_EXTENSIONS
+                editor.requestImport(stemOf(uris[0]), uris[0].toString(), sdocx = isSdocx)
+            }
             else -> editor.requestImports(uris.map { com.xnotes.ui.PendingImport(stemOf(it), it.toString()) })
         }
         if (uris.isNotEmpty()) {
@@ -1074,11 +1093,15 @@ private fun EditorScreen(
         val src = importUri ?: return@LaunchedEffect
         onImportConsumed() // consume once; the body has no suspend point so it runs to completion
         val name = displayNameOf(resolver, src)
+        val extension = name?.substringAfterLast('.', "")?.lowercase()
         val markdown = runCatching { resolver.getType(src) }.getOrNull() in MARKDOWN_TYPES ||
-            name?.substringAfterLast('.', "")?.lowercase() in MARKDOWN_EXTENSIONS
+            extension in MARKDOWN_EXTENSIONS
+        // Never by MIME: .sdocx has none registered, and a ZIP/octet-stream match would also catch
+        // ordinary PDFs and zipped exports, so the file's own extension is the only reliable signal.
+        val sdocx = !markdown && extension in SDOCX_EXTENSIONS
         val stem = com.xnotes.core.util.Paths.stem(name ?: "Document")
         if (editor.browseRoot == null) editor.useInternalStorage()
-        editor.requestImport(stem, src.toString(), markdown)
+        editor.requestImport(stem, src.toString(), markdown, sdocx)
         backstageView = com.xnotes.ui.BackstageView.HOME
         goHome()
     }
@@ -1111,7 +1134,7 @@ private fun EditorScreen(
                 onImportCodeTheme = importCodeTheme,
                 onImportFont = importFont,
                 onBackup = backup,
-                onImportPdf = { importPdfLauncher.launch(arrayOf("application/pdf")) },
+                onImportPdf = { importPdfLauncher.launch(arrayOf("application/pdf", "application/octet-stream", "application/zip", "application/x-zip-compressed", "*/*")) },
                 onOpenFile = { uri -> openTreeFile(uri) },
                 onPickRoot = { pickRootLauncher.launch(null) },
                 // A PDF is shared as the file it is; only a note or a canvas has a second form to offer.
@@ -1409,7 +1432,11 @@ private fun EditorScreen(
         val batch = importer.importProgress
         if (batch != null) PdfImportBatchDialog(batch.done, batch.total) { importer.cancelImportInProgress() }
         else PdfImportDialog(
-            label = importer.busyWith ?: if (importer.pendingImport?.markdown == true) R.string.importing_markdown else R.string.importing_pdf,
+            label = importer.busyWith ?: when {
+                importer.pendingImport?.markdown == true -> R.string.importing_markdown
+                importer.pendingImport?.sdocx == true -> R.string.importing_sdocx
+                else -> R.string.importing_pdf
+            },
             onCancel = { importer.cancelImportInProgress() }, // the stream-copy stops at its next buffer
         )
     }
@@ -2064,7 +2091,12 @@ private fun PdfBatchExportDialog(p: com.xnotes.platform.PdfBatch.Progress, onCan
 private val MARKDOWN_TYPES = setOf("text/markdown", "text/x-markdown")
 private val MARKDOWN_EXTENSIONS = setOf("md", "markdown")
 
-/** What the import filters take: a PDF becomes a note on its pages, markdown a note of its text. */
+/** Samsung Notes' own extension; no MIME type is registered for it anywhere, so detection always
+ *  falls back to the file name (see isImportableUri/the markdown check below, which this mirrors). */
+private val SDOCX_EXTENSIONS = setOf("sdocx")
+
+/** What the import filters take: a PDF becomes a note on its pages, markdown a note of its text,
+ *  and .sdocx a note of its handwriting (matched by extension, not MIME — see SDOCX_EXTENSIONS). */
 private val IMPORT_TYPES = MARKDOWN_TYPES + "application/pdf"
 
 private fun displayNameOf(resolver: android.content.ContentResolver, uri: Uri): String? = runCatching {

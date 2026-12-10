@@ -34,6 +34,47 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Configurar espelho do Maven Central (evitar erro 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+          def mirrorUrl = java.net.URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+          def centralHosts = ["repo.maven.apache.org", "repo1.maven.org"]
+          def rewriteRepos = { repos ->
+              repos.all { repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def host = repo.url?.host?.toLowerCase()
+                      if (host != null && centralHosts.contains(host)) {
+                          repo.setUrl(mirrorUrl)
+                      }
+                  }
+              }
+          }
+          gradle.beforeSettings { settings ->
+              rewriteRepos(settings.pluginManagement.repositories)
+              rewriteRepos(settings.dependencyResolutionManagement.repositories)
+          }
+          gradle.settingsEvaluated { settings ->
+              def pmRepos = settings.pluginManagement.repositories
+              if (pmRepos.isEmpty()) {
+                  pmRepos.maven { url = mirrorUrl }
+                  pmRepos.gradlePluginPortal()
+              } else {
+                  def hasMirror = pmRepos.any { it instanceof MavenArtifactRepository && it.url?.toString()?.contains("maven-central.storage-download.googleapis.com") }
+                  if (!hasMirror) {
+                      def m = pmRepos.maven { url = mirrorUrl }
+                      pmRepos.remove(m)
+                      pmRepos.addFirst(m)
+                  }
+              }
+          }
+          gradle.allprojects { project ->
+              rewriteRepos(project.buildscript.repositories)
+              rewriteRepos(project.repositories)
+          }
+          EOF
+
       - name: Build release APK (otimizado para bateria)
         run: ./gradlew assembleRelease
 

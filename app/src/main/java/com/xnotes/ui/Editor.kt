@@ -201,7 +201,7 @@ class TrashItem(val wrapperDocId: String, val entry: BrowseEntry, val path: List
 class RecentEntry(val entry: BrowseEntry, val opened: Long, val where: String?)
 
 /** A picked PDF awaiting a name before it's imported into the explorer's current folder. */
-data class PendingImport(val defaultName: String, val uri: String, val markdown: Boolean = false)
+data class PendingImport(val defaultName: String, val uri: String, val markdown: Boolean = false, val sdocx: Boolean = false)
 
 /** How far a multi-file PDF import has got; drives the count in the import dialog. */
 data class ImportProgress(val done: Int, val total: Int)
@@ -5174,103 +5174,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     class NewNoteSetup(val widthMm: Double, val heightMm: Double, val style: PageStyle, val cover: PageStyle?)
 
     /** Creates a `.xnote` under [parentDocId] as [setup] describes, a cover first when it has one; returns its URI, or null. IO. */
-    fun createSdocxNoteFile(treeUri: String, parentDocId: String, rawName: String, uri: String): String? {
-        lastSdocxError = null
-        val bytes = runCatching {
-            appContext.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { it.readBytes() }
-        }.onFailure { lastSdocxError = "leitura: ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
-        if (bytes == null) {
-            if (lastSdocxError == null) lastSdocxError = "não foi possível abrir o arquivo"
-            return null
-        }
-
-        val sdocx = runCatching { com.xnotes.format.sdocx.SdocxReader.read(bytes) }
-            .onFailure { lastSdocxError = "formato (${bytes.size} bytes): ${it.javaClass.simpleName}: ${it.message}" }
-            .getOrNull() ?: return null
-
-        val stagedPdf: java.io.File? = sdocx.embeddedPdfBytes?.let { pdfBytes ->
-            runCatching {
-                java.io.File.createTempFile("sdocx_bg_", ".pdf", pdfDir).apply { writeBytes(pdfBytes) }
-            }.getOrNull()
-        }
-
-        try {
-            val made = runCatching {
-                val doc: Document = if (stagedPdf != null) {
-                    val source = com.xnotes.platform.PdfSource.open(stagedPdf)
-                    lastImportError = source.openError
-                    try {
-                        if (source.pageCount > 0) {
-                            val pdfDoc = com.xnotes.platform.PdfImporter.import(source, state.document.dpi)
-                            stampNewNoteDefaults(pdfDoc)
-                            pdfDoc.created = System.currentTimeMillis()
-                            val limit = minOf(pdfDoc.pages.size, sdocx.pages.size)
-                            for (i in 0 until limit) {
-                                val targetPage = pdfDoc.pages[i]
-                                val srcPage = sdocx.pages[i]
-                                val sx = if (srcPage.width > 0f && targetPage.width > 0.0) targetPage.width / srcPage.width.toDouble() else 1.0
-                                val sy = if (srcPage.height > 0f && targetPage.height > 0.0) targetPage.height / srcPage.height.toDouble() else 1.0
-                                val scaleAvg = (sx + sy) * 0.5
-                                for (stroke in srcPage.strokes) {
-                                    if (stroke.points.isEmpty()) continue
-                                    val rawRgba = Rgba.fromArgb(stroke.argbColor)
-                                    val strokeAlpha = (stroke.argbColor ushr 24) and 0xFF
-                                    val tool = if (stroke.isHighlighter) Tool.HIGHLIGHTER else Tool.PEN
-                                    val base = ToolDefaults.configFor(tool)
-                                    val scaledWidth = (stroke.width.toDouble() * scaleAvg).takeIf { it > 0.0 } ?: base.baseWidth
-                                    val cfg = if (stroke.isHighlighter) {
-                                        val tunedAlpha = (if (strokeAlpha in 1..254) (strokeAlpha / 255.0) * 0.82 else 0.52).coerceIn(0.22, 0.60)
-                                        base.copy(
-                                            baseWidth = scaledWidth,
-                                            rgba = rawRgba.withAlpha(255),
-                                            highlighterAlpha = tunedAlpha,
-                                            pressureEnabled = false,
-                                            pressureMinFactor = 1.0,
-                                            taperEnabled = false,
-                                            directionStrength = 0.0,
-                                            speedStrength = 0.0,
-                                        )
-                                    } else {
-                                        base.copy(
-                                            baseWidth = scaledWidth * 1.15,
-                                            rgba = rawRgba.withAlpha(255),
-                                            pressureMinFactor = 0.65,
-                                        )
-                                    }
-                                    val n = stroke.points.size
-                                    val xs = DoubleArray(n) { idx -> stroke.points[idx].x.toDouble() * sx }
-                                    val ys = DoubleArray(n) { idx -> stroke.points[idx].y.toDouble() * sy }
-                                    val ps = DoubleArray(n) { idx -> if (stroke.isHighlighter) 1.0 else stroke.points[idx].pressure.toDouble() }
-                                    targetPage.items.add(
-                                        com.xnotes.core.model.Stroke(tool, cfg).apply {
-                                            setSamples(xs, ys, ps, ts = null, count = n)
-                                            trimToSize()
-                                            finished = true
-                                        },
-                                    )
-                                }
-                            }
-                            pdfDoc
-                        } else {
-                            com.xnotes.format.sdocx.SdocxImporter.toDocument(sdocx)
-                        }
-                    } finally {
-                        source.close()
-                    }
-                } else {
-                    com.xnotes.format.sdocx.SdocxImporter.toDocument(sdocx)
-                }
-
-                val name = uniqueDocumentName(treeUri, parentDocId, rawName, com.xnotes.core.util.DocumentKind.NOTE)
-                createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) { importCancelled.get() } }
-            }.onFailure { lastSdocxError = "gravação: ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
-
-            if (made == null && lastSdocxError == null) lastSdocxError = "falha ao gravar a nota"
-            return made
-        } finally {
-            stagedPdf?.delete()
-        }
-    }
     fun createNoteFile(treeUri: String, parentDocId: String, rawName: String, setup: NewNoteSetup): String? {
         val name = uniqueDocumentName(treeUri, parentDocId, rawName, com.xnotes.core.util.DocumentKind.NOTE)
         val dpi = PageSize.DEFAULT_DPI
@@ -5431,6 +5334,114 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         return createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) { importCancelled.get() } }
     }
 
+    /**
+     * Creates a `.xnote` under [parentDocId] from a Samsung Notes `.sdocx` file at [uri]: reads its
+     * handwriting with [com.xnotes.format.sdocx.SdocxReader], converts it to a native [Document] with
+     * [com.xnotes.format.sdocx.SdocxImporter], and writes it out exactly as [createMarkdownNoteFile]
+     * does. Returns the new note's URI, or null if the file can't be read or isn't a Samsung Notes
+     * package. The original `.sdocx` is never touched. IO — call off the main thread.
+     */
+    fun createSdocxNoteFile(treeUri: String, parentDocId: String, rawName: String, uri: String): String? {
+        lastSdocxError = null
+        val bytes = runCatching {
+            appContext.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { it.readBytes() }
+        }.onFailure { lastSdocxError = "leitura: ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
+        if (bytes == null) {
+            if (lastSdocxError == null) lastSdocxError = "n\u00E3o foi poss\u00EDvel abrir o arquivo"
+            return null
+        }
+
+        val sdocx = runCatching { com.xnotes.format.sdocx.SdocxReader.read(bytes) }
+            .onFailure { lastSdocxError = "formato (${bytes.size} bytes): ${it.javaClass.simpleName}: ${it.message}" }
+            .getOrNull() ?: return null
+
+        val stagedPdf: java.io.File? = sdocx.embeddedPdfBytes?.let { pdfBytes ->
+            runCatching {
+                java.io.File.createTempFile("sdocx_bg_", ".pdf", pdfDir).apply { writeBytes(pdfBytes) }
+            }.getOrNull()
+        }
+
+        try {
+            val made = runCatching {
+                val doc: Document = if (stagedPdf != null) {
+                    val source = com.xnotes.platform.PdfSource.open(stagedPdf)
+                    lastImportError = source.openError
+                    try {
+                        if (source.pageCount > 0) {
+                            val pdfDoc = com.xnotes.platform.PdfImporter.import(source, state.document.dpi)
+                            stampNewNoteDefaults(pdfDoc)
+                            pdfDoc.created = System.currentTimeMillis()
+                            val limit = minOf(pdfDoc.pages.size, sdocx.pages.size)
+                            for (i in 0 until limit) {
+                                val targetPage = pdfDoc.pages[i]
+                                val srcPage = sdocx.pages[i]
+                                val sx = if (srcPage.width > 0f && targetPage.width > 0.0) targetPage.width / srcPage.width.toDouble() else 1.0
+                                val sy = if (srcPage.height > 0f && targetPage.height > 0.0) targetPage.height / srcPage.height.toDouble() else 1.0
+                                val scaleAvg = (sx + sy) * 0.5
+                                for (stroke in srcPage.strokes) {
+                                    if (stroke.points.isEmpty()) continue
+                                    val rawRgba = Rgba.fromArgb(stroke.argbColor)
+                                    val strokeAlpha = (stroke.argbColor ushr 24) and 0xFF
+                                    val tool = if (stroke.isHighlighter) Tool.HIGHLIGHTER else Tool.PEN
+                                    val base = ToolDefaults.configFor(tool)
+                                    val scaledWidth = (stroke.width.toDouble() * scaleAvg).takeIf { it > 0.0 } ?: base.baseWidth
+                                    val cfg = if (stroke.isHighlighter) {
+                                        val tunedAlpha = (if (strokeAlpha in 1..254) (strokeAlpha / 255.0) * 0.82 else 0.52).coerceIn(0.22, 0.60)
+                                        base.copy(
+                                            baseWidth = scaledWidth,
+                                            rgba = rawRgba.withAlpha(255),
+                                            highlighterAlpha = tunedAlpha,
+                                            pressureEnabled = false,
+                                            pressureMinFactor = 1.0,
+                                            taperEnabled = false,
+                                            directionStrength = 0.0,
+                                            speedStrength = 0.0,
+                                        )
+                                    } else {
+                                        base.copy(
+                                            baseWidth = scaledWidth * 1.15,
+                                            rgba = rawRgba.withAlpha(255),
+                                            pressureMinFactor = 0.65,
+                                        )
+                                    }
+                                    val n = stroke.points.size
+                                    val xs = DoubleArray(n) { idx -> stroke.points[idx].x.toDouble() * sx }
+                                    val ys = DoubleArray(n) { idx -> stroke.points[idx].y.toDouble() * sy }
+                                    val ps = DoubleArray(n) { idx -> if (stroke.isHighlighter) 1.0 else stroke.points[idx].pressure.toDouble() }
+                                    targetPage.items.add(
+                                        com.xnotes.core.model.Stroke(tool, cfg).apply {
+                                            setSamples(xs, ys, ps, ts = null, count = n)
+                                            trimToSize()
+                                            finished = true
+                                        },
+                                    )
+                                }
+                            }
+                            pdfDoc
+                        } else {
+                            com.xnotes.format.sdocx.SdocxImporter.toDocument(sdocx)
+                        }
+                    } finally {
+                        source.close()
+                    }
+                } else {
+                    com.xnotes.format.sdocx.SdocxImporter.toDocument(sdocx)
+                }
+
+                val name = uniqueDocumentName(treeUri, parentDocId, rawName, com.xnotes.core.util.DocumentKind.NOTE)
+                createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) { importCancelled.get() } }
+            }.onFailure { lastSdocxError = "grava\u00E7\u00E3o: ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
+
+            if (made == null && lastSdocxError == null) lastSdocxError = "falha ao gravar a nota"
+            return made
+        } finally {
+            stagedPdf?.delete()
+        }
+    }
+
+    /** Why the last .sdocx import failed (shown in the import dialog), or null. */
+    var lastSdocxError: String? = null
+
     /** The text of the markdown file at [uri], or null when it cannot be read or is too big to be one. IO. */
     private fun readMarkdown(uri: String): String? = runCatching {
         appContext.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { input ->
@@ -5478,8 +5489,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** A picked PDF (referenced by content [uri]) now awaits a name before being saved into the
      *  folder. The file is deliberately **not** copied yet — that happens at [commitImport], under the
      *  import loader — so the name dialog can appear instantly instead of after a big copy. */
-    fun requestImport(defaultName: String, uri: String, markdown: Boolean = false) {
-        pendingImport = PendingImport(defaultName, uri, markdown)
+    fun requestImport(defaultName: String, uri: String, markdown: Boolean = false, sdocx: Boolean = false) {
+        pendingImport = PendingImport(defaultName, uri, markdown, sdocx)
     }
 
     /** Discards a pending import (the user cancelled the name prompt). Nothing was copied yet. */
@@ -5492,9 +5503,13 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     suspend fun commitImport(treeUri: String, parentDocId: String, rawName: String, asPdf: Boolean = false): String? {
         val pending = pendingImport ?: return null
         importCancelled.set(false)
+        lastSdocxError = null
         val uri = if (pending.markdown) {
             lastImportError = null
             readMarkdown(pending.uri)?.let { createMarkdownNoteFile(treeUri, parentDocId, rawName, it) }
+        } else if (pending.sdocx) {
+            lastImportError = null
+            createSdocxNoteFile(treeUri, parentDocId, rawName, pending.uri)
         } else if (asPdf && isUnderTree(pending.uri, treeUri)) {
             lastImportError = null
             pending.uri // already a PDF in the folder: there is nothing to copy

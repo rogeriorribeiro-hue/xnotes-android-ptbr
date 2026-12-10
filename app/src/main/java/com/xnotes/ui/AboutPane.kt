@@ -130,8 +130,6 @@ fun AboutPane() {
                 color = palette.textDim.toComposeColor(), fontSize = 11.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.clickable { open(AUTHOR_URL) },
             )
-            Text(
-
             Spacer(Modifier.height(28.dp))
             Text(stringResource(R.string.help_make_better), color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Spacer(Modifier.height(14.dp))
