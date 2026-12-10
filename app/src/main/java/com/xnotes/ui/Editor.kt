@@ -5342,14 +5342,25 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      * package. The original `.sdocx` is never touched. IO — call off the main thread.
      */
     fun createSdocxNoteFile(treeUri: String, parentDocId: String, rawName: String, uri: String): String? {
+        lastSdocxError = null
         val bytes = runCatching {
             appContext.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { it.readBytes() }
-        }.getOrNull() ?: return null
-        val sdocx = runCatching { com.xnotes.format.sdocx.SdocxReader.read(bytes) }.getOrNull() ?: return null
-        val doc = com.xnotes.format.sdocx.SdocxImporter.toDocument(sdocx)
-        val name = uniqueDocumentName(treeUri, parentDocId, rawName, com.xnotes.core.util.DocumentKind.NOTE)
-        return createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) { importCancelled.get() } }
+        }.onFailure { lastSdocxError = "leitura: ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
+        if (bytes == null) { if (lastSdocxError == null) lastSdocxError = "não foi possível abrir o arquivo"; return null }
+        val sdocx = runCatching { com.xnotes.format.sdocx.SdocxReader.read(bytes) }
+            .onFailure { lastSdocxError = "formato (${bytes.size} bytes): ${it.javaClass.simpleName}: ${it.message}" }
+            .getOrNull() ?: return null
+        val made = runCatching {
+            val doc = com.xnotes.format.sdocx.SdocxImporter.toDocument(sdocx)
+            val name = uniqueDocumentName(treeUri, parentDocId, rawName, com.xnotes.core.util.DocumentKind.NOTE)
+            createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) { importCancelled.get() } }
+        }.onFailure { lastSdocxError = "gravação: ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
+        if (made == null && lastSdocxError == null) lastSdocxError = "falha ao gravar a nota"
+        return made
     }
+
+    /** Why the last .sdocx import failed (shown in the import dialog), or null. */
+    var lastSdocxError: String? = null
 
     /** The text of the markdown file at [uri], or null when it cannot be read or is too big to be one. IO. */
     private fun readMarkdown(uri: String): String? = runCatching {

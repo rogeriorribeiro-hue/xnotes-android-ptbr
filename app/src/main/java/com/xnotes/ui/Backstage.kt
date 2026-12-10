@@ -1968,7 +1968,7 @@ private fun ExplorerSection(
                         uri != null -> refreshKey++
                         editor.pendingImport != null -> fieldError = context.getString(
                             if (editor.lastImportError == PdfOpenError.PASSWORD) R.string.err_pdf_password else R.string.err_save_that_note,
-                        )
+                        ) + (editor.lastSdocxError?.let { " [$it]" } ?: "")
                     }
                 }
             },
@@ -1985,7 +1985,7 @@ private fun ExplorerSection(
                             uri != null -> refreshKey++
                             editor.pendingImport != null -> fieldError = context.getString( // genuine failure; keep the prompt
                                 if (editor.lastImportError == PdfOpenError.PASSWORD) R.string.err_pdf_password else R.string.err_save_that_note,
-                            )
+                            ) + (editor.lastSdocxError?.let { " [$it]" } ?: "")
                             // else: cancelled — the prompt already dismissed (pendingImport cleared)
                         }
                     }
