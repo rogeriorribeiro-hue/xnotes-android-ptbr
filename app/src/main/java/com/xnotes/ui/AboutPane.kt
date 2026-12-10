@@ -57,11 +57,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val REPO_URL = "https://github.com/shardulvs/xnotes-android"
-private const val SPONSOR_URL = "https://github.com/sponsors/shardulvs"
-private const val ISSUES_URL = "https://github.com/shardulvs/xnotes-android/issues/new"
+private const val REPO_URL = "https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr"
+private const val SPONSOR_URL = "https://github.com/sponsors/rogeriorribeiro-hue"
+private const val ISSUES_URL = "https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr/issues/new"
 private const val FDROID_URL = "https://f-droid.org/en/packages/com.xnotes"
-private const val LICENSE_URL = "https://github.com/shardulvs/xnotes-android/blob/master/LICENSE"
+private const val LICENSE_URL = "https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr/blob/master/LICENSE"
+private const val ORIGINAL_URL = "https://github.com/shardulvs/xnotes-android"
+private const val AUTHOR_URL = "https://github.com/rogeriorribeiro-hue"
 private const val MIN_FILL_MS = 120L
 
 /**
@@ -122,6 +124,19 @@ fun AboutPane() {
                     }
                 }
             }
+
+            Spacer(Modifier.height(12.dp))
+            // Credit: fork by @rogeriorribeiro-hue, based on xnotes by Shardulvs.
+            Text(
+                "Fork de @rogeriorribeiro-hue, baseado no xnotes de Shardulvs",
+                color = palette.textDim.toComposeColor(), fontSize = 11.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.clickable { open(AUTHOR_URL) },
+            )
+            Text(
+                "App original: xnotes, por Shardulvs",
+                color = palette.textDim.toComposeColor(), fontSize = 11.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.clickable { open(ORIGINAL_URL) },
+            )
 
             Spacer(Modifier.height(28.dp))
             Text(stringResource(R.string.help_make_better), color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -233,7 +248,7 @@ private fun bugReportUrl(version: String): String {
 
 
         ---
-        xnotes ${version.ifEmpty { "(unknown)" }}
+        Br Notes ${version.ifEmpty { "(unknown)" }}
         ${Build.MANUFACTURER} ${Build.MODEL}
         Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
     """.trimIndent()
@@ -243,7 +258,7 @@ private fun bugReportUrl(version: String): String {
 /** GitHub new-issue link with a lightweight feature template. */
 private fun featureRequestUrl(): String {
     val body = """
-        **What would you like xnotes to do?**
+        **What would you like the app to do?**
 
     """.trimIndent()
     return "$ISSUES_URL?title=${Uri.encode("[Feature] ")}&body=${Uri.encode(body)}"
