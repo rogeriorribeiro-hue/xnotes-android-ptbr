@@ -1,64 +1,72 @@
-# Contributing to xnotes
+# **Como contribuir para o xnotes**
 
-Thank you for taking the time to improve xnotes.
+Agradecemos por dedicar seu tempo a melhorar o xnotes.
 
-The rules below apply to every pull request. A poorly prepared pull request can take longer to review than the change would take to write from scratch, so pull requests that do not follow these rules may be closed without review.
+As regras abaixo se aplicam a todas as solicitações de pull request (PR). Uma PR mal preparada pode levar mais tempo para ser analisada do que levaria para escrever a alteração do zero. Por isso, solicitações que não seguirem estas regras poderão ser encerradas sem análise.
 
-## AI-generated code
+## **Código gerado por IA**
 
-AI tools may be used to write code. Unreviewed AI output is not accepted.
+É permitido utilizar ferramentas de inteligência artificial para escrever código. No entanto, código gerado por IA que não tenha sido revisado não será aceito.
 
-- The contributor must understand every line of the pull request and be able to explain any of it on request.
-- A small number of well-understood pull requests is far more useful than many unreviewed ones, each of which the maintainer would have to review alone.
-- Every pull request description must include an **AI usage** section naming the models and the environment used (for example, "Claude Opus 5.5 in Claude Code" or "Gemini in Cursor"), or stating that none were used.
+- O colaborador deve compreender cada linha da solicitação de pull request e ser capaz de explicar qualquer parte do código, caso seja solicitado.
+- Um pequeno número de pull requests bem compreendidas é muito mais útil do que um grande número de contribuições não revisadas, cuja análise ficaria inteiramente a cargo do mantenedor.
+- A descrição de cada pull request deve incluir uma seção intitulada **Uso de IA (AI usage)**, informando os modelos e o ambiente utilizados (por exemplo, "Claude Opus 5.5 no Claude Code" ou "Gemini no Cursor"), ou declarando que nenhuma ferramenta de IA foi utilizada.
 
-## Testing
+## **Testes**
 
-Every pull request must state the device model, Android version and stylus the change was tested on.
+Toda solicitação de pull request deve informar:
 
-## Screenshots and recordings
+- Modelo do dispositivo utilizado nos testes;
+- Versão do Android;
+- Caneta stylus utilizada nos testes.
 
-Screenshots and screen recordings are not mandatory, but they are expected wherever they make a change easier to review:
+## **Capturas de tela e gravações**
 
-- A screenshot, wherever one shows the change faster than a description.
-- A screen recording, wherever motion or interaction matters.
-- Before and after recordings, wherever the change alters existing behaviour.
+Capturas de tela e gravações da tela não são obrigatórias, mas são esperadas sempre que facilitarem a análise das alterações:
 
-## Bug fixes and UI changes
+- **Captura de tela:** sempre que uma imagem demonstrar a alteração mais rapidamente do que uma descrição textual.
+- **Gravação de tela:** sempre que o movimento ou a interação forem relevantes.
+- **Gravações de antes e depois:** sempre que a alteração modificar um comportamento já existente.
 
-Bug fixes are always welcome.
+## **Correções de bugs e alterações na interface**
 
-The maintainer is particular about the app's design. Pull requests that significantly change the UI are welcome, but they are merged only if the maintainer is satisfied with the design, and they may remain unreviewed for a long time.
+Correções de bugs são sempre bem-vindas.
 
-## Commits
+O mantenedor é criterioso em relação ao design do aplicativo. Pull requests que alterem significativamente a interface do usuário (UI) são bem-vindas, mas somente serão incorporadas se o mantenedor estiver satisfeito com o design. Essas solicitações também poderão permanecer por bastante tempo sem serem analisadas.
 
-Commit messages follow the style of the existing history:
+## **Commits**
 
-- The title is a plain imperative sentence, with no type prefix such as `feat(toolbar):` and no trailing period.
-- Lines are wrapped at 72 columns.
-- The body explains what was wrong and why the change fixes it.
-- AI attribution goes in the pull request description only. Commits must not carry trailers such as `Generated with ...` or an AI `Co-Authored-By`.
+As mensagens de commit devem seguir o padrão utilizado no histórico existente do projeto:
 
-For example:
+- O título deve ser uma frase no imperativo, sem prefixos de tipo, como `feat(toolbar):`, e sem ponto final.
+- As linhas devem ter, no máximo, 72 caracteres.
+- O corpo da mensagem deve explicar qual era o problema e por que a alteração o corrige.
+- A atribuição de uso de IA deve constar exclusivamente na descrição do pull request. Os commits não devem conter identificações adicionais, como `Generated with ...` ou `Co-Authored-By` referente a uma IA.
+
+**Exemplo:**
 
 ```
-Reopen the wet pad layer after a rotation
+Reabra a camada do bloco de escrita após uma rotação
 
-The pad's buffer is turned to the display once, when its layer and
-surface are made. After a rotation it stayed turned the old way, so
-panels that cannot turn a layer themselves copied it every refresh
-and the ink lagged or waited for pen up.
+O buffer do bloco é ajustado à tela uma única vez, quando sua
+camada e superfície são criadas. Após uma rotação, ele permanecia
+na orientação anterior. Assim, os painéis que não conseguem
+rotacionar uma camada por conta própria precisavam copiá-la a cada
+atualização, fazendo com que a tinta apresentasse atrasos ou só
+aparecesse após o usuário levantar a caneta.
 ```
 
-## Review and credit
+## **Revisão e reconhecimento de autoria**
 
-Review is not guaranteed. Any pull request may remain unreviewed or be closed without detailed feedback; this is not a judgement of the effort put into it.
+A análise das solicitações de pull request não é garantida. Qualquer PR poderá permanecer sem análise ou ser encerrada sem comentários detalhados. Isso não representa um julgamento sobre o esforço empregado na contribuição.
 
-The maintainer may push changes to a pull request, squash it, or reimplement the change and close the pull request. Credit is recorded in the commit history only:
+O mantenedor poderá realizar alterações diretamente em uma pull request, incorporá-la por meio de *squash* ou reimplementar a alteração e encerrar a solicitação original.
 
-- If most of the contributed code is kept, its commits keep the contributor as the author.
-- If the change is rewritten, the contributor is credited with a `Co-authored-by` trailer on the commit.
+O reconhecimento da autoria será registrado exclusivamente no histórico de commits:
 
-## License
+- **Se a maior parte do código contribuído for mantida:** os commits preservarão o colaborador como autor.
+- **Se a alteração for reescrita:** o colaborador receberá o crédito por meio de uma identificação `Co-authored-by` no commit.
 
-By submitting a pull request, you agree that your contribution is licensed under the [MIT License](LICENSE).
+## **Licença**
+
+Ao enviar uma solicitação de pull request, você concorda que sua contribuição seja licenciada sob os termos da Licença MIT.
