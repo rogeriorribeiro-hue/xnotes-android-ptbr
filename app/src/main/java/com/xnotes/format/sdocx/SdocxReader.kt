@@ -88,7 +88,7 @@ object SdocxReader {
     private fun readZip(bytes: ByteArray): Map<String, ByteArray> {
         val out = LinkedHashMap<String, ByteArray>()
         val zipLen = trimmedZipLength(bytes)
-        ZipInputStream(bytes.inputStream().apply { }.let { stream ->
+        ZipInputStream(bytes.inputStream().let { stream ->
             object : java.io.FilterInputStream(stream) {
                 private var remaining = zipLen
                 override fun read(): Int {
@@ -178,7 +178,15 @@ object SdocxReader {
         if (!has(10)) return emptyMap()
         s.skip(4)
         val count = s.u16()
-        return buildMap { repeat(count) { put(s.i32(), s.utf16()) } }
+        val raw = LinkedHashMap<Int, String>(count)
+        var idx = 0
+        repeat(count) {
+            val id = s.i32()
+            val name = s.utf16()
+            raw[id] = name
+            raw[idx++] = name
+        }
+        return raw
     }
 
     private fun parsePageOrder(data: ByteArray): List<String> {
@@ -267,19 +275,26 @@ object SdocxReader {
         s.pos = frame + flexOffset
         fun has(bit: Int) = fields and (1L shl bit) != 0L
         var legacyPen = -1
+        var presetIdx = -1
         var penId = -1
         var color = 0xFF000000.toInt()
         var width = 4f
         if (has(0)) legacyPen = s.i32()
-        if (has(1)) s.skip(4)
+        if (has(1)) presetIdx = s.i32()
         if (has(2)) color = s.i32()
         if (has(3)) width = s.f32()
         if (!has(5) && !has(6)) {
             if (has(4)) s.skip(1)
             if (has(7)) penId = s.i32()
         }
-        val penName = penNames[if (penId >= 0) penId else legacyPen].orEmpty()
-        val isHighlighter = "Marker" in penName || "Highlighter" in penName
+        val penName = penNames[penId]
+            ?: penNames[legacyPen]
+            ?: penNames[presetIdx]
+            ?: ""
+        val alpha = (color ushr 24) and 0xFF
+        val isHighlighter = alpha in 1..252 ||
+            penName.contains("Marker", ignoreCase = true) ||
+            penName.contains("Highlighter", ignoreCase = true)
 
         val points = List(n) { i -> SdocxPoint(xs[i].toFloat(), ys[i].toFloat(), pressure[i].coerceIn(0f, 1f)) }
         return SdocxStroke(points, color, width, isHighlighter)
