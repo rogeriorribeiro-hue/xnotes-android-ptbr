@@ -43,14 +43,25 @@ object SdocxReader {
     fun read(bytes: ByteArray): SdocxDocument {
         val files = readZip(bytes)
         val note = files["note.note"] ?: throw SdocxFormatException("not a Samsung Notes .sdocx (no note.note)")
-        val header = parseNoteHeader(note)
+        val header = runCatching { parseNoteHeader(note) }.getOrElse { NoteHeader("", emptyMap()) }
 
-        val pageIds = files["pageIdInfo.dat"]?.let(::parsePageOrder)
+        val pageIds = files["pageIdInfo.dat"]?.let { runCatching { parsePageOrder(it) }.getOrNull() }
             ?.takeIf { ids -> ids.all { files.containsKey("$it.page") } }
             ?: files.keys.filter { it.endsWith(".page") && !it.contains('/') }.map { it.removeSuffix(".page") }
 
-        val pages = pageIds.mapNotNull { id -> files["$id.page"]?.let { parsePage(it, header.penNames) } }
-        if (pages.isEmpty()) throw SdocxFormatException("no readable pages in .sdocx")
+        // One damaged or unexpected page must not sink the whole note: skip it and keep the rest,
+        // remembering the first failure so an all-pages failure still reports something useful.
+        var firstError: Throwable? = null
+        val pages = pageIds.mapNotNull { id ->
+            val bytes = files["$id.page"] ?: return@mapNotNull null
+            runCatching { parsePage(bytes, header.penNames) }
+                .onFailure { if (firstError == null) firstError = it }
+                .getOrNull()
+        }
+        if (pages.isEmpty()) throw SdocxFormatException(
+            "no readable pages in .sdocx (${pageIds.size} listed)" +
+                (firstError?.let { "; first error: ${it.javaClass.simpleName}: ${it.message}" } ?: ""),
+        )
         return SdocxDocument(header.title, pages)
     }
 
@@ -158,12 +169,18 @@ object SdocxReader {
         s.pos = layerOffset
         val layerCount = s.u16()
         s.skip(2) // current layer index
-        repeat(layerCount) {
-            val layerStart = s.pos
-            s.pos = layerStart + s.i32() // skip the layer header frame
-            val objectCount = s.i32()
-            repeat(objectCount) { readObject(s, data, penNames, strokes) }
-            s.skip(32) // layer hash
+        // Layout drift between Samsung Notes versions can run a record past the end of the page;
+        // when it does, keep every stroke already decoded instead of discarding the whole page.
+        try {
+            repeat(layerCount) {
+                val layerStart = s.pos
+                s.pos = layerStart + s.i32() // skip the layer header frame (its size includes itself)
+                val objectCount = s.i32()
+                repeat(objectCount) { readObject(s, data, penNames, strokes) }
+                s.skip(32) // layer hash
+            }
+        } catch (e: IndexOutOfBoundsException) {
+            if (strokes.isEmpty() && width <= 0f) throw e
         }
         return SdocxPage(width, height, strokes)
     }
