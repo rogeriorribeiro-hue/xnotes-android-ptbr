@@ -29,27 +29,73 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug
+      - name: Build release APK (otimizado para bateria)
+        run: ./gradlew assembleRelease
+
+      - name: Sign release APK with repository keystore
+        run: |
+          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          BUILD_TOOLS=$(ls -d "$SDK_DIR"/build-tools/* | sort -V | tail -n 1)
+          APK_IN=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+
+          if [ -z "$APK_IN" ]; then
+            echo "Erro: APK Release nao foi encontrado."
+            exit 1
+          fi
+
+          if "$BUILD_TOOLS/apksigner" verify "$APK_IN" >/dev/null 2>&1; then
+            echo "APK ja veio assinado pelo Gradle."
+            cp "$APK_IN" br-notes.apk
+          else
+            "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_IN" aligned.apk
+
+            KS_FILE=$(find keystore -type f \( -name "*.keystore" -o -name "*.jks" -o -name "*.p12" -o -name "*.pfx" \) 2>/dev/null | head -n 1)
+            if [ -z "$KS_FILE" ]; then
+              KS_FILE=$(find keystore -type f ! -name "*.md" ! -name "*.txt" ! -name ".*" 2>/dev/null | head -n 1)
+            fi
+
+            if [ -n "$KS_FILE" ] && keytool -list -keystore "$KS_FILE" -storepass android >/dev/null 2>&1; then
+              echo "Assinando com a chave fixa da pasta keystore ($KS_FILE)..."
+              if keytool -list -keystore "$KS_FILE" -storepass android | grep -qi "androiddebugkey"; then
+                "$BUILD_TOOLS/apksigner" sign --ks "$KS_FILE" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out br-notes.apk aligned.apk
+              else
+                "$BUILD_TOOLS/apksigner" sign --ks "$KS_FILE" --ks-pass pass:android --key-pass pass:android --out br-notes.apk aligned.apk
+              fi
+            elif [ -n "$KS_FILE" ]; then
+              STORE_PASS=$(python3 -c 'import re,pathlib; m=re.search(r"storePassword\s*=\s*\"([^\"]+)\"", pathlib.Path("app/build.gradle.kts").read_text()); print(m.group(1) if m else "")')
+              KEY_ALIAS=$(python3 -c 'import re,pathlib; m=re.search(r"keyAlias\s*=\s*\"([^\"]+)\"", pathlib.Path("app/build.gradle.kts").read_text()); print(m.group(1) if m else "")')
+              KEY_PASS=$(python3 -c 'import re,pathlib; m=re.search(r"keyPassword\s*=\s*\"([^\"]+)\"", pathlib.Path("app/build.gradle.kts").read_text()); print(m.group(1) if m else "")')
+              "$BUILD_TOOLS/apksigner" sign \
+                --ks "$KS_FILE" \
+                --ks-key-alias "$KEY_ALIAS" \
+                --ks-pass "pass:$STORE_PASS" \
+                --key-pass "pass:${KEY_PASS:-$STORE_PASS}" \
+                --out br-notes.apk \
+                aligned.apk
+            else
+              echo "Erro: Nenhuma chave encontrada na pasta keystore."
+              exit 1
+            fi
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: br-notes-apk
-          path: app/build/outputs/apk/**/*.apk
+          path: br-notes.apk
 
       - name: Publish latest APK as a release
         if: github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk br-notes.apk
           gh release delete br-notes-latest --yes --cleanup-tag || true
           gh release create br-notes-latest br-notes.apk \
-            --title "Br Notes — APK mais recente" \
-            --notes "APK de depuração gerado automaticamente a partir do código mais recente do Br Notes. Requer Android 8.0 ou superior." \
+            --title "Br Notes — APK mais recente (Release)" \
+            --notes "APK otimizado (Release) gerado automaticamente a partir do código mais recente do Br Notes. Menor consumo de bateria e melhor desempenho. Requer Android 8.0 ou superior." \
             --latest
