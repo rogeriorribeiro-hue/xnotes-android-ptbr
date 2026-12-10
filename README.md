@@ -33,6 +33,7 @@
 - **Nitidez em qualquer nível de zoom:** os traços e PDFs permanecem nítidos independentemente do quanto você amplie a imagem.
 - **Cadernos e tela infinita:** utilize páginas quando quiser organização ou um espaço ilimitado quando preferir liberdade.
 - **Layouts de livros:** páginas simples, duplas ou de capa, com rolagem contínua ou virada de páginas.
+- **Importação de PDF e .sdocx:** importe qualquer PDF ou notas do Samsung Notes (.sdocx), preservando páginas, PDFs embutidos e marcações, e escreva livremente sobre elas.
 - **Importação de PDF:** importe qualquer PDF e escreva livremente sobre ele.
 - **Espaço para anotações laterais:** amplie as margens de um PDF em qualquer extremidade e faça anotações ao lado.
 - **Inserção de espaço:** arraste em qualquer ponto da página para criar espaço adicional, inclusive no meio de um PDF.
@@ -102,14 +103,12 @@ Se o Android transmitir o comando do botão para os aplicativos, geralmente ser�
     <img src="https://img.shields.io/badge/%F0%9F%93%A5%20Baixar%20o%20Br%20Notes-APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Baixar o APK do Br Notes" />
   </a>
 </p>
-
-O APK é compilado automaticamente pelo GitHub Actions a cada atualização do repositório e fica disponível na página de [releases](https://github.com/rogeriorribeiro-hue/xnotes-android-ptbr/releases). É um build de depuração (debug), assinado com a chave padrão de desenvolvimento, destinado à instalação manual.
+O APK é compilado e assinado automaticamente pelo GitHub Actions a cada atualização do repositório e fica disponível na página de releases do GitHub, com fluxo de compilação e assinatura de release configurado no projeto.
 
 - Requer **Android 8.0 (Oreo)** ou superior.
-- Para instalar, baixe o `br-notes.apk` e permita a instalação de aplicativos de fontes desconhecidas quando o Android solicitar.
-- O build de depuração usa o identificador `com.xnotes.debug`, então pode ser instalado lado a lado com o xnotes original, sem apagar suas anotações.
-- As compilações usam uma chave de depuração fixa do repositório, então as atualizações do Br Notes podem ser instaladas por cima das anteriores.
+- Para instalar, transfira o br-notes.apk e permita a instalação de aplicações de fontes desconhecidas quando o Android solicitar.
+- As compilações são geradas e assinadas pelo workflow do repositório, pelo que as atualizações do Br Notes podem ser instaladas por cima das anteriores.
 
 ## Créditos
 
-O Br Notes é um fork do [xnotes](https://github.com/shardulvs/xnotes-android), criado por Shardul Vikram Singh, e mantém o código aberto sob a [licença MIT](LICENSE). Esta versão reúne a tradução para português do Brasil, o novo ícone e ajustes de identidade visual.
+O Br Notes é um fork do [xnotes](https://github.com/shardulvs/xnotes-android), criado por Shardul Vikram Singh, e mantém o código aberto sob a [licença MIT](LICENSE). Esta versão reúne a tradução para português do Brasil, o suporte à importação de notas .sdocx e ajustes de identidade visual e ícone do aplicativo, distribuída pelo GitHub.
