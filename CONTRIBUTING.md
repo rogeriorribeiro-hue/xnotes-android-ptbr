@@ -1,4 +1,4 @@
-# **Como contribuir para o xnotes**
+# **Como contribuir para o Br Notes**
 
 Agradecemos por dedicar seu tempo a melhorar o xnotes.
 
