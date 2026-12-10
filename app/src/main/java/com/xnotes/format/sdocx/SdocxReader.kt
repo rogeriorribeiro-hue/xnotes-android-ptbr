@@ -1,45 +1,25 @@
 package com.xnotes.format.sdocx
 
-/*
- * Adapted from NoteKonverter (github.com/volkanozdamar/NoteKonverter), MIT License.
- * Copyright (c) the NoteKonverter contributors.
- *
- * This file carries over only the pure-Kotlin .sdocx reading layer (no Android or UI
- * dependencies), trimmed to what the Br Notes importer needs: stroke geometry, pressure,
- * colour, width and pen kind, per page. Text boxes, images, shapes and PDF backgrounds are
- * not parsed — see SdocxImporter's doc comment for what that means for a first import.
- *
- * Format layout follows the community reverse-engineering of Samsung's WDoc format
- * (github.com/twangodev/sdocx, github.com/bxff/samsung-notes-format): a ZIP holding
- * `note.note`, `pageIdInfo.dat` and one `<uuid>.page` per page.
- */
-
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipInputStream
 
-/** One point of a Samsung Notes stroke, in the page's own coordinate space (no unit conversion). */
 data class SdocxPoint(val x: Float, val y: Float, val pressure: Float)
 
-/** One handwritten or highlighter stroke. */
 data class SdocxStroke(val points: List<SdocxPoint>, val argbColor: Int, val width: Float, val isHighlighter: Boolean)
 
-/** One page: its own width/height as stored in the file, plus its strokes top-to-bottom in z-order. */
 data class SdocxPage(val width: Float, val height: Float, val strokes: List<SdocxStroke>)
 
-/** A parsed .sdocx note: its title (if any) and pages in reading order. */
-data class SdocxDocument(val title: String, val pages: List<SdocxPage>)
+data class SdocxDocument(
+    val title: String,
+    val pages: List<SdocxPage>,
+    val embeddedPdfBytes: ByteArray? = null,
+    val embeddedPdfName: String? = null,
+)
 
 class SdocxFormatException(message: String) : Exception(message)
 
-/**
- * Reads the handwriting out of a Samsung Notes `.sdocx` archive. Kotlin/JVM only — no native
- * code, no Android dependency — so it can run on any thread, including a plain [Dispatchers.IO]
- * coroutine, exactly like the existing Markdown/PDF import path in Editor.kt.
- */
 object SdocxReader {
 
-    /** Reads [bytes] (the whole .sdocx file) into an [SdocxDocument]. Throws [SdocxFormatException]
-     *  when the archive isn't a Samsung Notes package, or has no pages this reader can use. */
     fun read(bytes: ByteArray): SdocxDocument {
         val files = readZip(bytes)
         val note = files["note.note"] ?: throw SdocxFormatException("not a Samsung Notes .sdocx (no note.note)")
@@ -49,12 +29,10 @@ object SdocxReader {
             ?.takeIf { ids -> ids.all { files.containsKey("$it.page") } }
             ?: files.keys.filter { it.endsWith(".page") && !it.contains('/') }.map { it.removeSuffix(".page") }
 
-        // One damaged or unexpected page must not sink the whole note: skip it and keep the rest,
-        // remembering the first failure so an all-pages failure still reports something useful.
         var firstError: Throwable? = null
         val pages = pageIds.mapNotNull { id ->
-            val bytes = files["$id.page"] ?: return@mapNotNull null
-            runCatching { parsePage(bytes, header.penNames) }
+            val pageBytes = files["$id.page"] ?: return@mapNotNull null
+            runCatching { parsePage(pageBytes, header.penNames) }
                 .onFailure { if (firstError == null) firstError = it }
                 .getOrNull()
         }
@@ -62,17 +40,71 @@ object SdocxReader {
             "no readable pages in .sdocx (${pageIds.size} listed)" +
                 (firstError?.let { "; first error: ${it.javaClass.simpleName}: ${it.message}" } ?: ""),
         )
-        return SdocxDocument(header.title, pages)
+
+        val pdfEntry = files.entries.firstOrNull { (k, v) ->
+            val lower = k.lowercase()
+            (lower.endsWith(".pdf") || lower.contains("@pdf_")) && v.size >= 4 &&
+                v[0] == '%'.code.toByte() && v[1] == 'P'.code.toByte() && v[2] == 'D'.code.toByte() && v[3] == 'F'.code.toByte()
+        }
+
+        return SdocxDocument(
+            title = header.title,
+            pages = pages,
+            embeddedPdfBytes = pdfEntry?.value,
+            embeddedPdfName = pdfEntry?.key?.substringAfterLast('/'),
+        )
     }
 
-    /** True when [bytes] looks like a Samsung Notes package (has `note.note`), without fully parsing it.
-     *  Cheap enough to call from the MIME-sniffing path in EditorActivity.kt. */
     fun looksLikeSdocx(bytes: ByteArray): Boolean =
         runCatching { readZip(bytes).containsKey("note.note") }.getOrDefault(false)
 
+    private fun trimmedZipLength(bytes: ByteArray): Int {
+        var pos = bytes.size - 22
+        while (pos >= 0) {
+            if (bytes[pos] == 0x50.toByte() &&
+                bytes[pos + 1] == 0x4B.toByte() &&
+                bytes[pos + 2] == 0x05.toByte() &&
+                bytes[pos + 3] == 0x06.toByte()
+            ) {
+                val cdSz = ((bytes[pos + 12].toLong() and 0xFF) or
+                    ((bytes[pos + 13].toLong() and 0xFF) shl 8) or
+                    ((bytes[pos + 14].toLong() and 0xFF) shl 16) or
+                    ((bytes[pos + 15].toLong() and 0xFF) shl 24))
+                val cdOf = ((bytes[pos + 16].toLong() and 0xFF) or
+                    ((bytes[pos + 17].toLong() and 0xFF) shl 8) or
+                    ((bytes[pos + 18].toLong() and 0xFF) shl 16) or
+                    ((bytes[pos + 19].toLong() and 0xFF) shl 24))
+                if (cdOf + cdSz == pos.toLong()) {
+                    val cLen = (bytes[pos + 20].toInt() and 0xFF) or ((bytes[pos + 21].toInt() and 0xFF) shl 8)
+                    val end = pos + 22 + cLen
+                    if (end in 22..bytes.size) return end
+                }
+            }
+            pos--
+        }
+        return bytes.size
+    }
+
     private fun readZip(bytes: ByteArray): Map<String, ByteArray> {
         val out = LinkedHashMap<String, ByteArray>()
-        ZipInputStream(bytes.inputStream()).use { zip ->
+        val zipLen = trimmedZipLength(bytes)
+        ZipInputStream(bytes.inputStream().apply { }.let { stream ->
+            object : java.io.FilterInputStream(stream) {
+                private var remaining = zipLen
+                override fun read(): Int {
+                    if (remaining <= 0) return -1
+                    val b = super.read()
+                    if (b >= 0) remaining--
+                    return b
+                }
+                override fun read(b: ByteArray, off: Int, len: Int): Int {
+                    if (remaining <= 0 || len <= 0) return -1
+                    val n = super.read(b, off, minOf(len, remaining))
+                    if (n > 0) remaining -= n
+                    return n
+                }
+            }
+        }).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
                 if (!entry.isDirectory) {
@@ -83,7 +115,10 @@ object SdocxReader {
                         if (n < 0) break
                         buf.write(chunk, 0, n)
                     }
-                    out[entry.name.substringAfterLast('/')] = buf.toByteArray()
+                    val data = buf.toByteArray()
+                    out[entry.name] = data
+                    val base = entry.name.substringAfterLast('/')
+                    if (!out.containsKey(base)) out[base] = data
                 }
                 zip.closeEntry()
             }
@@ -96,18 +131,17 @@ object SdocxReader {
     private fun parseNoteHeader(data: ByteArray): NoteHeader {
         val s = ByteSource(data)
         val flexOffset = s.i32()
-        s.skip(s.u8()) // property mask
+        s.skip(s.u8())
         val fieldMask = maskValue(s.bytes(s.u8()))
-        s.skip(4) // format version
-        s.utf16() // note id
-        s.skip(4 + 8 + 8 + 4 + 4 + 4 + 4 + 4) // revision, times, size, padding, min version
+        s.skip(4)
+        s.utf16()
+        s.skip(4 + 8 + 8 + 4 + 4 + 4 + 4 + 4)
         val titleSize = s.i32()
         val title = runCatching { titleText(data.copyOfRange(s.pos, s.pos + titleSize)) }.getOrNull().orEmpty()
         val penNames = runCatching { parseStringTable(data, flexOffset, fieldMask) }.getOrNull().orEmpty()
         return NoteHeader(title, penNames)
     }
 
-    /** Finds the type-7 shape-text frame of the title object and returns its text. */
     private fun titleText(obj: ByteArray): String {
         var p = 0
         val s = ByteSource(obj)
@@ -120,7 +154,7 @@ object SdocxReader {
             val fieldMask = maskValue(s.bytes(s.u8()))
             if (type == 7 && fieldMask and 1L != 0L) {
                 s.pos = p + flex
-                s.skip(4) // payload size
+                s.skip(4)
                 val len = s.i32()
                 return String(CharArray(len) { s.u16().toChar() })
             }
@@ -130,7 +164,6 @@ object SdocxReader {
         return ""
     }
 
-    /** Document flexible fields up to bit 10 (string-ID table, which maps pen-name IDs). */
     private fun parseStringTable(data: ByteArray, flexOffset: Int, mask: Long): Map<Int, String> {
         val s = ByteSource(data)
         s.pos = flexOffset
@@ -143,7 +176,7 @@ object SdocxReader {
         if (has(7)) s.skip(4)
         if (has(9)) s.skip(12)
         if (!has(10)) return emptyMap()
-        s.skip(4) // byte size
+        s.skip(4)
         val count = s.u16()
         return buildMap { repeat(count) { put(s.i32(), s.utf16()) } }
     }
@@ -158,26 +191,24 @@ object SdocxReader {
     private fun parsePage(data: ByteArray, penNames: Map<Int, String>): SdocxPage {
         val s = ByteSource(data)
         val layerOffset = s.i32()
-        s.skip(4) // flexible offset
+        s.skip(4)
         s.skip(s.u8())
         s.skip(s.u8())
-        s.skip(4) // orientation
+        s.skip(4)
         val width = s.i32().toFloat()
         val height = s.i32().toFloat()
 
         val strokes = ArrayList<SdocxStroke>()
         s.pos = layerOffset
         val layerCount = s.u16()
-        s.skip(2) // current layer index
-        // Layout drift between Samsung Notes versions can run a record past the end of the page;
-        // when it does, keep every stroke already decoded instead of discarding the whole page.
+        s.skip(2)
         try {
             repeat(layerCount) {
                 val layerStart = s.pos
-                s.pos = layerStart + s.i32() // skip the layer header frame (its size includes itself)
+                s.pos = layerStart + s.i32()
                 val objectCount = s.i32()
                 repeat(objectCount) { readObject(s, data, penNames, strokes) }
-                s.skip(32) // layer hash
+                s.skip(32)
             }
         } catch (e: IndexOutOfBoundsException) {
             if (strokes.isEmpty() && width <= 0f) throw e
@@ -205,7 +236,7 @@ object SdocxReader {
         if (baseSize <= 0 || baseSize >= length) return null
 
         s.pos = frame
-        s.skip(4) // frame size
+        s.skip(4)
         if (s.i16() != 1) return null
         val flexOffset = s.i32()
         val props = maskValue(s.bytes(s.u8()))
@@ -225,14 +256,13 @@ object SdocxReader {
             }
             pressure[0] = s.f32()
             for (i in 1 until n) pressure[i] = pressure[i - 1] + signedMagnitude(s.u16()) / 4096f
-            s.i32() // t0, unused here
-            for (i in 1 until n) s.u16() // dt, unused here
+            s.i32()
+            for (i in 1 until n) s.u16()
         } else {
             for (i in 0 until n) { xs[i] = s.f64(); ys[i] = s.f64() }
             for (i in 0 until n) pressure[i] = s.f32()
-            for (i in 0 until n) s.i32() // per-point time, unused here
+            for (i in 0 until n) s.i32()
         }
-        // Tilt/orientation channels (props bit 2) follow but are not carried over.
 
         s.pos = frame + flexOffset
         fun has(bit: Int) = fields and (1L shl bit) != 0L
@@ -255,7 +285,6 @@ object SdocxReader {
         return SdocxStroke(points, color, width, isHighlighter)
     }
 
-    /** Sign in bit 15, magnitude in the low 15 bits. */
     private fun signedMagnitude(word: Int): Int {
         val m = word and 0x7FFF
         return if (word and 0x8000 != 0) -m else m
@@ -267,8 +296,6 @@ object SdocxReader {
         return v
     }
 
-    /** Minimal little-endian byte cursor over a decoded buffer; local to this file so the importer
-     *  package carries no dependency beyond the JVM standard library. */
     private class ByteSource(private val data: ByteArray) {
         var pos: Int = 0
 
