@@ -5347,7 +5347,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             appContext.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { it.readBytes() }
         }.onFailure { lastSdocxError = "leitura: ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
         if (bytes == null) {
-            if (lastSdocxError == null) lastSdocxError = "não foi possível abrir o arquivo"
+            if (lastSdocxError == null) lastSdocxError = "n\u00E3o foi poss\u00EDvel abrir o arquivo"
             return null
         }
 
@@ -5377,31 +5377,37 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
                                 val srcPage = sdocx.pages[i]
                                 val sx = if (srcPage.width > 0f && targetPage.width > 0.0) targetPage.width / srcPage.width.toDouble() else 1.0
                                 val sy = if (srcPage.height > 0f && targetPage.height > 0.0) targetPage.height / srcPage.height.toDouble() else 1.0
+                                val scaleAvg = (sx + sy) * 0.5
                                 for (stroke in srcPage.strokes) {
                                     if (stroke.points.isEmpty()) continue
                                     val rawRgba = Rgba.fromArgb(stroke.argbColor)
                                     val strokeAlpha = (stroke.argbColor ushr 24) and 0xFF
                                     val tool = if (stroke.isHighlighter) Tool.HIGHLIGHTER else Tool.PEN
                                     val base = ToolDefaults.configFor(tool)
-                                    val scaledWidth = (stroke.width.toDouble() * ((sx + sy) * 0.5)).takeIf { it > 0.0 } ?: base.baseWidth
+                                    val scaledWidth = (stroke.width.toDouble() * scaleAvg).takeIf { it > 0.0 } ?: base.baseWidth
                                     val cfg = if (stroke.isHighlighter) {
+                                        val tunedAlpha = (if (strokeAlpha in 1..254) (strokeAlpha / 255.0) * 0.82 else 0.52).coerceIn(0.22, 0.60)
                                         base.copy(
                                             baseWidth = scaledWidth,
                                             rgba = rawRgba.withAlpha(255),
-                                            highlighterAlpha = if (strokeAlpha in 1..254) strokeAlpha / 255.0 else base.highlighterAlpha,
+                                            highlighterAlpha = tunedAlpha,
                                             pressureEnabled = false,
+                                            pressureMinFactor = 1.0,
                                             taperEnabled = false,
+                                            directionStrength = 0.0,
+                                            speedStrength = 0.0,
                                         )
                                     } else {
                                         base.copy(
-                                            baseWidth = scaledWidth,
-                                            rgba = rawRgba,
+                                            baseWidth = scaledWidth * 1.15,
+                                            rgba = rawRgba.withAlpha(255),
+                                            pressureMinFactor = 0.65,
                                         )
                                     }
                                     val n = stroke.points.size
                                     val xs = DoubleArray(n) { idx -> stroke.points[idx].x.toDouble() * sx }
                                     val ys = DoubleArray(n) { idx -> stroke.points[idx].y.toDouble() * sy }
-                                    val ps = DoubleArray(n) { idx -> stroke.points[idx].pressure.toDouble() }
+                                    val ps = DoubleArray(n) { idx -> if (stroke.isHighlighter) 1.0 else stroke.points[idx].pressure.toDouble() }
                                     targetPage.items.add(
                                         com.xnotes.core.model.Stroke(tool, cfg).apply {
                                             setSamples(xs, ys, ps, ts = null, count = n)
@@ -5424,7 +5430,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
                 val name = uniqueDocumentName(treeUri, parentDocId, rawName, com.xnotes.core.util.DocumentKind.NOTE)
                 createNoteFile(treeUri, parentDocId, name) { codec.write(doc, it) { importCancelled.get() } }
-            }.onFailure { lastSdocxError = "gravação: ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
+            }.onFailure { lastSdocxError = "grava\u00E7\u00E3o: ${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
 
             if (made == null && lastSdocxError == null) lastSdocxError = "falha ao gravar a nota"
             return made
